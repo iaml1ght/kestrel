@@ -89,10 +89,35 @@ cd lab && python3 hunt_bench.py http://127.0.0.1:8090
 ../kestrel-skills/bin/kestrel bench score --dir packets   # must stay: 0 false positives
 ```
 
+## Autonomous orchestration (CSV scope + Hive + MCP)
+
+Control `kestrel-hunt` and a local `hive` daemon (`http://127.0.0.1:8787`) from any MCP client (Antigravity, DeepAI, Claude Desktop, Cursor):
+
+```bash
+# 1. Import a HackerOne / Bugcrowd / Intigriti / YesWeHack scope CSV (always authorized = false)
+./reconflow/bin/reconflow scope-import --csv scope.csv --program acme --out targets/acme
+
+# 2. Generate a Morning Report (CONFIRMED by severity, SUSPECT, HYPOTHESIS, BLOCKED, KILLED + live hive)
+./reconflow/bin/reconflow digest --session targets/crapi \
+  --kestrel-bin ./kestrel-skills/bin/kestrel --hive-url http://127.0.0.1:8787
+
+# 3. Register bin/kestrel-mcp as an MCP stdio server in your AI app
+```
+
+```json
+{
+  "mcpServers": {
+    "kestrel": {
+      "command": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/bin/kestrel-mcp"
+    }
+  }
+}
+```
+
 ## Tests
 
 ```bash
-cd reconflow && python3 -m unittest discover -s tests   # 92
+cd reconflow && python3 -m unittest discover -s tests   # 148
 cd ../kestrel-skills && .venv/bin/python -m pytest      # 54
 ```
 

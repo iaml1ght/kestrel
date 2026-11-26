@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export PYTHONPATH="${ROOT}/reconflow${PYTHONPATH:+:${PYTHONPATH}}"
+exec python3 -m reconflow mcp-server \
+  --root "${ROOT}" \
+  --kestrel-bin "${ROOT}/kestrel-skills/bin/kestrel" \
+  --hive-url "${HIVE_URL:-http://127.0.0.1:8787}" \
+  "$@"

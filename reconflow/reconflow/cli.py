@@ -143,6 +143,41 @@ def build_parser() -> argparse.ArgumentParser:
     ui.add_argument("--port", type=int, default=8090, help="bind port (default: 8090)")
     ui.set_defaults(handler=cmd_ui)
 
+    s_imp = subparsers.add_parser(
+        "scope-import",
+        help="import a HackerOne/Bugcrowd/Intigriti/YesWeHack/generic scope CSV into a fail-closed draft scope.toml",
+    )
+    s_imp.add_argument("--csv", required=True, help="path to downloaded scope CSV")
+    s_imp.add_argument("--program", required=True, help="program name")
+    s_imp.add_argument("--out", required=True, help="target session directory, e.g. targets/<program>")
+    s_imp.add_argument("--platform", default="auto", choices=["auto", "hackerone", "bugcrowd", "intigriti", "yeswehack", "generic"])
+    s_imp.add_argument("--include-non-bounty", action="store_true", help="include rows with eligible_for_bounty=false")
+    s_imp.add_argument("--rps", type=float, default=3.0, help="rate limit requests_per_second (default: 3.0)")
+    s_imp.add_argument("--force", action="store_true", help="overwrite existing scope.toml")
+    s_imp.set_defaults(handler=cmd_scope_import)
+
+    dig = subparsers.add_parser(
+        "digest",
+        help="generate Morning Report (CONFIRMED by severity, SUSPECT, HYPOTHESIS, BLOCKED, KILLED)",
+    )
+    dig.add_argument("--session", required=True, help="path to target session directory, e.g. targets/crapi")
+    dig.add_argument("--kestrel-bin", help="optional path to kestrel CLI for packet check gate")
+    dig.add_argument("--hive-url", help="optional hive daemon URL, e.g. http://127.0.0.1:8787")
+    dig.add_argument("--hive-token", default="", help="optional x-hive-token header")
+    dig.add_argument("--json", action="store_true", dest="as_json", help="print JSON instead of Markdown")
+    dig.add_argument("--out", help="optional output path to write the report")
+    dig.set_defaults(handler=cmd_digest)
+
+    mcp = subparsers.add_parser(
+        "mcp-server",
+        help="run JSON-RPC 2.0 MCP server over stdio bridging kestrel-hunt and hive",
+    )
+    mcp.add_argument("--root", default=".", help="kestrel-hunt root directory containing targets/ and kestrel-skills/")
+    mcp.add_argument("--kestrel-bin", help="optional path to kestrel CLI")
+    mcp.add_argument("--hive-url", default="http://127.0.0.1:8787", help="hive HTTP API base URL")
+    mcp.add_argument("--hive-token", default="", help="optional hive API token")
+    mcp.set_defaults(handler=cmd_mcp_server)
+
     return parser
 
 
@@ -349,6 +384,65 @@ def cmd_run(args: argparse.Namespace) -> int:
     markdown, jsonl = write_reports(result, out_dir)
     _print_summary(result, markdown, jsonl)
     return 0
+
+
+def cmd_scope_import(args: argparse.Namespace) -> int:
+    from .scope_import import import_csv_to_session
+
+    summary = import_csv_to_session(
+        args.csv,
+        program=args.program,
+        out_dir=args.out,
+        platform=args.platform,
+        include_non_bounty=args.include_non_bounty,
+        requests_per_second=args.rps,
+        force=args.force,
+    )
+    print(f"program    : {summary['program']} ({summary['platform']})")
+    print(f"scope file : {summary['scope_path']}")
+    print(f"authorized : {summary['authorized']} (review warnings before flipping to true)")
+    print(f"include    : {len(summary['include'])}  exclude: {len(summary['exclude'])}  non_web: {len(summary['non_web'])}")
+    if summary["warnings"]:
+        print(f"warnings   : {len(summary['warnings'])}")
+        for warn in summary["warnings"][:10]:
+            print(f"  ! {warn}")
+    return 0
+
+
+def cmd_digest(args: argparse.Namespace) -> int:
+    import json
+
+    from .digest import build_morning_digest, render_morning_markdown
+
+    digest = build_morning_digest(
+        args.session,
+        kestrel_bin=args.kestrel_bin,
+        hive_url=args.hive_url,
+        hive_token=args.hive_token,
+    )
+    rendered = json.dumps(digest, indent=2, ensure_ascii=False) if args.as_json else render_morning_markdown(digest)
+    if args.out:
+        out_path = Path(args.out).expanduser()
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(rendered + "\n", encoding="utf-8")
+        print(f"wrote {out_path}")
+    else:
+        print(rendered)
+    return 0
+
+
+def cmd_mcp_server(args: argparse.Namespace) -> int:
+    import os
+
+    from .mcp_server import serve_stdio
+
+    token = args.hive_token or os.environ.get("HIVE_TOKEN", "")
+    return serve_stdio(
+        args.root,
+        kestrel_bin=args.kestrel_bin,
+        hive_url=args.hive_url,
+        hive_token=token,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
