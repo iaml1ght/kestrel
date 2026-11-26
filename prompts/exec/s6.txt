@@ -1,0 +1,5 @@
+Bước 6: viết tài liệu và skill điều phối.
+
+Viết ARCHITECTURE.md, PLAYBOOK-OPERATIONS.md, SCOPE-AND-GATES.md mô tả đúng những gì đã dựng ở bước 1-5 (bám code thật, không viết theo trí nhớ), kèm 1 entry skill /hunt điều phối 6 pha W0-W5 và rubric chống thổi phồng lấy từ shannon.
+
+Nghiệm thu: kestrel verify PASS; harness nạp được /hunt và tra đúng bảng lệnh + mã lỗi của gate mà không phải mở lại từng repo.

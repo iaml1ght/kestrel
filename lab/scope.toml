@@ -1,0 +1,34 @@
+# Local trap lab. allow_private is true only because the target is 127.0.0.1.
+[program]
+name = "bench-local"
+platform = "local"
+authorized = true
+authorized_by = "kestrel bench trap app on loopback"
+
+[scope]
+include = ["127.0.0.1"]
+exclude = []
+allow_private = true
+enforce_ips = false
+
+[identity]
+user_agent = "hunt-lab/1.0 (+self-test)"
+headers = []
+
+[rate_limit]
+requests_per_second = 20.0
+
+[run]
+workers = 4
+timeout = 10.0
+requests_per_second = 20.0
+max_body_bytes = 262144
+db = "state.db"
+out = "recon-out"
+verify_tls = false
+
+[external]
+enabled = false
+
+[chain]
+enabled = false

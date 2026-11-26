@@ -1,0 +1,24 @@
+Chạy tiếp bước 3 → 7, lần lượt, mỗi lượt đúng 1 bước.
+
+Quy tắc bắt buộc:
+- Mỗi bước: đọc file tương ứng trong cùng thư mục này, làm đúng theo đó, chạy lệnh thật, dán output thật, ghi 3 dòng tóm tắt vào PROGRESS.md (bước, file đã sửa, lệnh nghiệm thu + kết quả). Xong 1 bước mới sang bước sau.
+- Không mô tả lại nhiệm vụ, không mở bài, vào lệnh luôn.
+- Bước nào fail nghiệm thu: sửa rồi chạy lại, không đánh dấu done. Fail 2 lần liên tiếp thì dừng bước đó, ghi lý do vào PROGRESS.md và nhảy sang bước kế tiếp.
+- Đã kiểm tra môi trường: docker 29.9.3 (daemon chạy), podman, node v24.22.1, pnpm 11.25.0, java 25. Không có sẵn `caido` CLI và `burpsuite` — phần nào cần 2 thứ đó thì viết code + config, nghiệm thu bằng phần chạy được trên local, ghi rõ phần chưa verify được.
+
+Thứ tự và file:
+- Bước 3 → s3.txt   (gatekeeper + cụm proxy)
+- Bước 4 → s4.txt   (cầu nối dữ liệu + confirmer tất định)
+- Bước 5 → s5.txt   (sandbox docker)
+- Bước 6 → s6.txt   (tài liệu + skill /hunt)
+- Bước 7 → s7.txt   (bench đầu-cuối)
+
+Bối cảnh cố định cho cả 5 bước (đọc 1 lần, không nhắc lại):
+- reconflow: /home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/reconflow — unittest: python3 -m unittest discover -s tests -q, baseline hiện tại 50 tests OK.
+- kestrel-skills: /home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills — test: .venv/bin/python -m pytest -q, baseline hiện tại 54 passed. Không được giảm số test của cả 2 repo.
+- Repo đã tải: /home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/vendor/clonegit (strix, shannon, PentestGPT, xalgorix, hexstrike-ai, pentestagent, drift, sdk-js, burp-ai-agent), SHA khớp MANIFEST.json, chỉ đọc — cần dùng thì đọc, không sửa repo gốc, không clone lại.
+- Mọi mã mới viết bằng Python 3.11+ stdlib-only hoặc shell thuần; không TODO.
+
+Ràng buộc chung cho mọi bước: 4 thứ sau phải có mặt ở bất cứ đâu có request ra ngoài — allowlist exact theo scope.toml, header [identity], token-bucket [rate_limit] kèm backoff 429, và che token trước khi nội dung rời máy.
+
+Bắt đầu bước 3 ngay.

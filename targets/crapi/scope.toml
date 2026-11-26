@@ -1,0 +1,35 @@
+# crAPI local lab. allow_private is true because the target is loopback.
+[program]
+name = "crapi-local"
+platform = "local"
+authorized = true
+authorized_by = "owasp crAPI running in docker on this host"
+
+[scope]
+# one origin: nginx serves the SPA and proxies /identity,/workshop,/community,/chatbot
+include = ["127.0.0.1"]
+exclude = []
+allow_private = true
+enforce_ips = false
+
+[identity]
+user_agent = "hunt-crapi/1.0 (+local practice)"
+headers = []
+
+[rate_limit]
+requests_per_second = 10.0
+
+[run]
+workers = 4
+timeout = 10.0
+requests_per_second = 10.0
+max_body_bytes = 262144
+db = "state.db"
+out = "recon-out"
+verify_tls = false
+
+[external]
+enabled = false
+
+[chain]
+enabled = false

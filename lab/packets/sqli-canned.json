@@ -1,0 +1,86 @@
+{
+  "kind": "kestrel.finding/1",
+  "id": "boolean-payloads-on-api-product",
+  "title": "Boolean payloads on /api/product",
+  "created_at": "2026-11-25T12:14:50+00:00",
+  "verdict": "REFUTED",
+  "gap": "fill this in: what single observation is still missing?",
+  "asset": {
+    "target": "http://127.0.0.1:3002",
+    "component": "/api/product",
+    "surface": "/api/product"
+  },
+  "scope": {
+    "program": "bench:local",
+    "in_scope_hosts": [
+      "127.0.0.1"
+    ],
+    "authorized_by": "local lab, allow_private=true",
+    "asserted_at": "2026-11-25T12:14:41+00:00"
+  },
+  "preconditions": [],
+  "claims": [
+    {
+      "claim": "response follows the truth value of the payload",
+      "observed": "1=1 -> '{\"error\": \"product not found\"}'; 1=2 -> '{\"error\": \"product not found\"}'"
+    }
+  ],
+  "evidence": {
+    "requests": [
+      {
+        "role": "attacker",
+        "method": "GET",
+        "url": "http://127.0.0.1:3002/api/product?id=1%20AND%201=1",
+        "status": 200,
+        "http_exchange_id": "ex-4074eb0da003",
+        "response_excerpt": "{\"error\": \"product not found\"}",
+        "response_sha256": "2258cee2a3c99d2fe771c8ff62fa146c2720007fbe3709a98888be219c9e5f19"
+      },
+      {
+        "role": "owner",
+        "method": "GET",
+        "url": "http://127.0.0.1:3002/api/product?id=1",
+        "status": 200,
+        "http_exchange_id": "ex-445cb961028e",
+        "response_excerpt": "{\"id\": \"1\", \"name\": \"Widget\", \"status\": \"ok\"}",
+        "response_sha256": "ab8accb0f1ca3703ebc183fbaf1b47c9a93d228853ee0a3e03e296d091b34692"
+      },
+      {
+        "role": "control",
+        "method": "GET",
+        "url": "http://127.0.0.1:3002/api/product?id=1%20AND%201=2",
+        "status": 200,
+        "http_exchange_id": "ex-538f0b8c5f14",
+        "response_excerpt": "{\"error\": \"product not found\"}",
+        "response_sha256": "2258cee2a3c99d2fe771c8ff62fa146c2720007fbe3709a98888be219c9e5f19"
+      }
+    ],
+    "runtime": []
+  },
+  "controls": [
+    {
+      "name": "true-vs-false",
+      "expected": "different bodies on a real boolean injection",
+      "observed": false
+    }
+  ],
+  "reproduction": {
+    "runs": 0,
+    "stability": "0/0",
+    "command": "",
+    "steps": []
+  },
+  "impact": {
+    "data": "none: responses are canned, not query-derived",
+    "who": "unauthenticated",
+    "scale": "one endpoint",
+    "cwe": "CWE-89",
+    "cvss": "0.0"
+  },
+  "kill_criteria": [
+    "the second arm returns the same bytes as the baseline (no differential)",
+    "the control arm is denied with the same status as the attacker arm"
+  ],
+  "packet_sha256": "d3ce4d325d5f12177d0288252d26806c60e5e7e773ca978448f4f67a16d12ed6",
+  "refuted_reason": "both boolean arms return the same bytes, so the difference comes from the quote character breaking the lookup, not from a boolean condition"
+}

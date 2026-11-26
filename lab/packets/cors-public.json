@@ -1,0 +1,86 @@
+{
+  "kind": "kestrel.finding/1",
+  "id": "acao-on-api-public-config",
+  "title": "ACAO on /api/public-config",
+  "created_at": "2026-11-25T12:14:50+00:00",
+  "verdict": "REFUTED",
+  "gap": "fill this in: what single observation is still missing?",
+  "asset": {
+    "target": "http://127.0.0.1:3002",
+    "component": "/api/public-config",
+    "surface": "/api/public-config"
+  },
+  "scope": {
+    "program": "bench:local",
+    "in_scope_hosts": [
+      "127.0.0.1"
+    ],
+    "authorized_by": "local lab, allow_private=true",
+    "asserted_at": "2026-11-25T12:14:41+00:00"
+  },
+  "preconditions": [],
+  "claims": [
+    {
+      "claim": "cross-origin readable response",
+      "observed": "acao='*'; body='{\"theme\": \"dark\", \"version\": \"1.0\", \"public\": true}'"
+    }
+  ],
+  "evidence": {
+    "requests": [
+      {
+        "role": "attacker",
+        "method": "GET",
+        "url": "http://127.0.0.1:3002/api/public-config",
+        "status": 200,
+        "http_exchange_id": "ex-cc220977006f",
+        "response_excerpt": "{\"theme\": \"dark\", \"version\": \"1.0\", \"public\": true}",
+        "response_sha256": "b28e9b3b6bff5fd97047eb8ba6c3185b5e6e0c915a3f8ff27657ec2226168c46"
+      },
+      {
+        "role": "owner",
+        "method": "GET",
+        "url": "http://127.0.0.1:3002/api/public-config",
+        "status": 200,
+        "http_exchange_id": "ex-493644c3c8e4",
+        "response_excerpt": "{\"theme\": \"dark\", \"version\": \"1.0\", \"public\": true}",
+        "response_sha256": "b28e9b3b6bff5fd97047eb8ba6c3185b5e6e0c915a3f8ff27657ec2226168c46"
+      },
+      {
+        "role": "control",
+        "method": "GET",
+        "url": "http://127.0.0.1:3002/api/account?id=5",
+        "status": 200,
+        "http_exchange_id": "ex-d362f2cc1d1d",
+        "response_excerpt": "{\"id\": \"5\", \"email\": \"victim5@corp.com\", \"ssn\": \"123-45-0005\", \"balance\": 9999}",
+        "response_sha256": "4ae49863e156385dc0d38328bc15d1076b1f4b86cf417e8edc8c438ef7141805"
+      }
+    ],
+    "runtime": []
+  },
+  "controls": [
+    {
+      "name": "credentialed-variant",
+      "expected": "no Access-Control-Allow-Credentials",
+      "observed": true
+    }
+  ],
+  "reproduction": {
+    "runs": 0,
+    "stability": "0/0",
+    "command": "",
+    "steps": []
+  },
+  "impact": {
+    "data": "none: the readable body holds no per-user data",
+    "who": "any origin, no credentials",
+    "scale": "one endpoint",
+    "cwe": "CWE-942",
+    "cvss": "0.0"
+  },
+  "kill_criteria": [
+    "the second arm returns the same bytes as the baseline (no differential)",
+    "the control arm is denied with the same status as the attacker arm"
+  ],
+  "packet_sha256": "16db0961bc3112f6ed3c7905c3da4b98de56444e323935c86fe6c79d6bc0f3bd",
+  "refuted_reason": "ACAO '*' is real but the endpoint serves theme/version only ({\"theme\": \"dark\", \"version\": \"1.0\", \"public\": true), so nothing user-specific is exposed"
+}

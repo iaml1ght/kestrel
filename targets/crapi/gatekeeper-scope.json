@@ -1,0 +1,25 @@
+{
+  "program": "crapi-local",
+  "authorized": true,
+  "allow_private": true,
+  "enforce_ips": false,
+  "include": [
+    {
+      "raw": "127.0.0.1",
+      "kind": "ip",
+      "value": "127.0.0.1"
+    }
+  ],
+  "exclude": [],
+  "identity": {
+    "user_agent": "hunt-crapi/1.0 (+local practice)",
+    "headers": {
+      "User-Agent": "hunt-crapi/1.0 (+local practice)"
+    }
+  },
+  "rate_limit": {
+    "requests_per_second": 10.0,
+    "burst": null
+  },
+  "generated_at": "2026-11-25T13:26:42+00:00"
+}

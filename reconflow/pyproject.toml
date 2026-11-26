@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reconflow"
+version = "1.0.0"
+description = "Scope-gated recon pipeline for authorized bug bounty and pentest engagements"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+reconflow = "reconflow.cli:main"
+
+[project.optional-dependencies]
+# Only needed for execution-level XSS confirmation (reconflow.xss).
+# Without it, verify_xss_browser reports INCONCLUSIVE, never PASS.
+browser = ["playwright>=1.40"]
+
+[tool.setuptools.packages.find]
+include = ["reconflow*"]

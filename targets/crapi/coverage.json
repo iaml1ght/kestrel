@@ -1,0 +1,89 @@
+{
+  "kind": "kestrel.ledger/1",
+  "target": "crapi",
+  "program": "crapi-local",
+  "written_at": "2026-11-25T14:24:00+00:00",
+  "entries": [
+    {
+      "surface": "POST /identity/api/auth/signup",
+      "status": "NOT_TESTED",
+      "reason": "seeded from proxy (skill=hunt-spa-api, score=60)",
+      "evidence": "",
+      "platform": "",
+      "at": "2026-11-25T13:40:13+00:00",
+      "owner": ""
+    },
+    {
+      "surface": "POST /identity/api/auth/login",
+      "status": "NOT_TESTED",
+      "reason": "seeded from proxy (skill=hunt-spa-api, score=60)",
+      "evidence": "",
+      "platform": "",
+      "at": "2026-11-25T13:40:13+00:00",
+      "owner": ""
+    },
+    {
+      "surface": "bola-vehicle-location",
+      "status": "PROVEN",
+      "reason": "bob reads alice vehicle location, identical body, control 404",
+      "evidence": "packets/bola-vehicle-location.json",
+      "platform": "",
+      "at": "2026-11-25T13:40:13+00:00",
+      "owner": ""
+    },
+    {
+      "surface": "ui-1bc3281c",
+      "status": "PROVEN",
+      "reason": "UI triangle: owner 200, attacker 200 identical, control not 200",
+      "evidence": "packets/ui-1bc3281c.json",
+      "platform": "",
+      "at": "2026-11-25T14:10:40+00:00",
+      "owner": ""
+    },
+    {
+      "surface": "ui-faf4e351",
+      "status": "PROVEN",
+      "reason": "UI triangle: owner 200, attacker 200 identical, control not 200",
+      "evidence": "packets/ui-faf4e351.json",
+      "platform": "",
+      "at": "2026-11-25T14:18:09+00:00",
+      "owner": ""
+    },
+    {
+      "surface": "ui-65f9fec8",
+      "status": "PROVEN",
+      "reason": "UI triangle: owner 200, attacker 200 identical, control not 200",
+      "evidence": "packets/ui-65f9fec8.json",
+      "platform": "",
+      "at": "2026-11-25T14:18:49+00:00",
+      "owner": ""
+    },
+    {
+      "surface": "ui-591e00af",
+      "status": "PROVEN",
+      "reason": "UI triangle: owner 200, attacker 200 identical, control not 200",
+      "evidence": "packets/ui-591e00af.json",
+      "platform": "",
+      "at": "2026-11-25T14:20:39+00:00",
+      "owner": ""
+    },
+    {
+      "surface": "ui-f99b8ed5",
+      "status": "PROVEN",
+      "reason": "UI triangle: owner 200, attacker 200 identical, control not 200",
+      "evidence": "packets/ui-f99b8ed5.json",
+      "platform": "",
+      "at": "2026-11-25T14:23:46+00:00",
+      "owner": ""
+    },
+    {
+      "surface": "ui-2157edc3",
+      "status": "PROVEN",
+      "reason": "UI triangle: owner 200, attacker 200 identical, control not 200",
+      "evidence": "packets/ui-2157edc3.json",
+      "platform": "",
+      "at": "2026-11-25T14:24:00+00:00",
+      "owner": ""
+    }
+  ]
+}

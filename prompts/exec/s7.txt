@@ -1,0 +1,7 @@
+Bước 7: nghiệm thu đầu-cuối trên lab bẫy tại chỗ.
+
+Chạy kestrel bench start (127.0.0.1:3002, allow_private = true chỉ cho môi trường self-test): 7 endpoint bẫy dương tính giả + 3 lỗi thật, chạy trọn vòng W0 → W5.
+
+Đạt khi: kestrel bench score ra 0 dương tính giả (exit 0), bắt đúng 3 lỗi thật với packet PASS (stability = "2/2", đủ control và exchange id), kestrel ledger reconcile trả 0 xung đột.
+
+Chạy thật, dán output thật.

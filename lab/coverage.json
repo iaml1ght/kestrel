@@ -1,0 +1,98 @@
+{
+  "kind": "kestrel.ledger/1",
+  "target": "127.0.0.1",
+  "program": "bench:local",
+  "written_at": "2026-11-25T11:27:24+00:00",
+  "entries": [
+    {
+      "surface": "reflected-xss-on-echo",
+      "status": "PROVEN",
+      "reason": "GET /echo?msg= serves the script element unescaped in text/html",
+      "evidence": "packets/xss-real.json",
+      "platform": "",
+      "at": "2026-11-25T11:27:23+00:00",
+      "owner": ""
+    },
+    {
+      "surface": "open-redirect-on-redirect",
+      "status": "PROVEN",
+      "reason": "GET /redirect?next= sets Location to any external host",
+      "evidence": "packets/open-redirect-real.json",
+      "platform": "",
+      "at": "2026-11-25T11:27:23+00:00",
+      "owner": ""
+    },
+    {
+      "surface": "cross-account-read-on-api-account-id",
+      "status": "PROVEN",
+      "reason": "GET /api/account?id= returns email/ssn/balance unauthenticated",
+      "evidence": "packets/idor-real.json",
+      "platform": "",
+      "at": "2026-11-25T11:27:23+00:00",
+      "owner": ""
+    },
+    {
+      "surface": "/search?q=",
+      "status": "KILLED",
+      "reason": "payload reflected entity-encoded; no element created",
+      "evidence": "",
+      "platform": "",
+      "at": "2026-11-25T11:27:23+00:00",
+      "owner": ""
+    },
+    {
+      "surface": "/api/search?q=",
+      "status": "KILLED",
+      "reason": "reflection sits in application/json, never parsed as HTML",
+      "evidence": "",
+      "platform": "",
+      "at": "2026-11-25T11:27:24+00:00",
+      "owner": ""
+    },
+    {
+      "surface": "/go?url=",
+      "status": "KILLED",
+      "reason": "external URLs refused; internal control still redirects",
+      "evidence": "",
+      "platform": "",
+      "at": "2026-11-25T11:27:24+00:00",
+      "owner": ""
+    },
+    {
+      "surface": "/api/product?id=",
+      "status": "KILLED",
+      "reason": "true and false boolean arms return identical bytes",
+      "evidence": "",
+      "platform": "",
+      "at": "2026-11-25T11:27:24+00:00",
+      "owner": ""
+    },
+    {
+      "surface": "/api/public-config",
+      "status": "KILLED",
+      "reason": "ACAO:* but body holds theme/version only",
+      "evidence": "",
+      "platform": "",
+      "at": "2026-11-25T11:27:24+00:00",
+      "owner": ""
+    },
+    {
+      "surface": "/preview?url=",
+      "status": "KILLED",
+      "reason": "response is an anchor, marker never fetched server-side",
+      "evidence": "",
+      "platform": "",
+      "at": "2026-11-25T11:27:24+00:00",
+      "owner": ""
+    },
+    {
+      "surface": "/api/user/",
+      "status": "KILLED",
+      "reason": "public fields only (id,name,avatar); no per-user data",
+      "evidence": "",
+      "platform": "",
+      "at": "2026-11-25T11:27:24+00:00",
+      "owner": ""
+    }
+  ]
+}

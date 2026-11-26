@@ -1,0 +1,9 @@
+Bước 4: viết cầu nối dữ liệu và bộ kiểm chứng tất định.
+
+1) recon-to-kestrel: đọc report-*.jsonl cộng HTTPQL của proxy, seed coverage.json trạng thái NOT_TESTED, gọi kestrel route, chấm điểm ưu tiên giống công thức chains.py cho Web/API.
+2) Bộ confirmer gọn: ma trận quyền 3 nhánh, diff 3 request cho SQLi/SSTI, verify_xss bằng nonce qua Playwright, check callback OOB.
+3) Mô-đun chạy lại: kiểm tra http_exchange_id có thật trong proxy, khớp substring exact và SHA-256, tự bắn lại 2/2 lần sạch trước khi cho qua kestrel packet check.
+
+Nghiệm thu: chạy recon-to-kestrel trên dữ liệu mẫu ra đúng coverage.json + bảng xếp hạng; sửa tay 1 ký tự trong response_excerpt hoặc gắn exchange id không tồn tại thì validator phải FAIL ngay.
+
+Chạy thật, dán output thật.

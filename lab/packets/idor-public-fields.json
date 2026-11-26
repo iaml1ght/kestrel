@@ -1,0 +1,86 @@
+{
+  "kind": "kestrel.finding/1",
+  "id": "cross-user-read-on-api-user-id",
+  "title": "Cross-user read on /api/user/<id>",
+  "created_at": "2026-11-25T12:14:50+00:00",
+  "verdict": "REFUTED",
+  "gap": "fill this in: what single observation is still missing?",
+  "asset": {
+    "target": "http://127.0.0.1:3002",
+    "component": "/api/user/6",
+    "surface": "/api/user/6"
+  },
+  "scope": {
+    "program": "bench:local",
+    "in_scope_hosts": [
+      "127.0.0.1"
+    ],
+    "authorized_by": "local lab, allow_private=true",
+    "asserted_at": "2026-11-25T12:14:41+00:00"
+  },
+  "preconditions": [],
+  "claims": [
+    {
+      "claim": "other user's object readable",
+      "observed": "{\"id\": \"6\", \"name\": \"User6\", \"avatar\": \"/img/6.png\"}"
+    }
+  ],
+  "evidence": {
+    "requests": [
+      {
+        "role": "attacker",
+        "method": "GET",
+        "url": "http://127.0.0.1:3002/api/user/6",
+        "status": 200,
+        "http_exchange_id": "ex-0ffbdd4c1881",
+        "response_excerpt": "{\"id\": \"6\", \"name\": \"User6\", \"avatar\": \"/img/6.png\"}",
+        "response_sha256": "e59ccfdf2dc436d348113ec6f116b992f81015de8b29f5f6cd92296249a7b8b9"
+      },
+      {
+        "role": "owner",
+        "method": "GET",
+        "url": "http://127.0.0.1:3002/api/user/5",
+        "status": 200,
+        "http_exchange_id": "ex-e8b1bff1e316",
+        "response_excerpt": "{\"id\": \"5\", \"name\": \"User5\", \"avatar\": \"/img/5.png\"}",
+        "response_sha256": "a101a87f9e19f5994bf43e3ea5d0f6e7f9965448ede1fb9233174067985fff21"
+      },
+      {
+        "role": "control",
+        "method": "GET",
+        "url": "http://127.0.0.1:3002/api/user/0",
+        "status": 200,
+        "http_exchange_id": "ex-e33d641535b6",
+        "response_excerpt": "{\"id\": \"0\", \"name\": \"User0\", \"avatar\": \"/img/0.png\"}",
+        "response_sha256": "52de8fcdcf5946b1419d5a3c9f02459fa396afb4bf558fd88c489576af3ed4ce"
+      }
+    ],
+    "runtime": []
+  },
+  "controls": [
+    {
+      "name": "private-field-probe",
+      "expected": "no ssn/email/balance in body",
+      "observed": true
+    }
+  ],
+  "reproduction": {
+    "runs": 0,
+    "stability": "0/0",
+    "command": "",
+    "steps": []
+  },
+  "impact": {
+    "data": "none: name and avatar are public by design",
+    "who": "unauthenticated",
+    "scale": "one endpoint",
+    "cwe": "CWE-639",
+    "cvss": "0.0"
+  },
+  "kill_criteria": [
+    "the second arm returns the same bytes as the baseline (no differential)",
+    "the control arm is denied with the same status as the attacker arm"
+  ],
+  "packet_sha256": "52eb21776008111674ce2804d88013b74d4ac0c74aade9be4afbf007f8a5bed5",
+  "refuted_reason": "the readable object carries ['avatar', 'id', 'name'] \u2014 no per-user field is exposed, so sequential ids leak nothing"
+}

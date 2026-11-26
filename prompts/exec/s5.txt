@@ -1,0 +1,7 @@
+Bước 5: đóng gói chế độ chạy tự động hoàn toàn nhưng trong phạm vi hẹp.
+
+Docker Compose hoặc wrapper cho xalgorix (strix để dự phòng), mạng Docker --internal, chỉ ra ngoài được qua Gatekeeper ở bước 3. Bật sẵn XALGORIX_BOUNDED_CONTEXT=true, XALGORIX_MAX_TOKENS, --max-budget, và chỉ nhận tham số dạng exact:<host>.
+
+Nghiệm thu trong container: curl https://example.org (ngoài phạm vi) phải fail 100%; gọi thẳng IP ngoài không qua proxy cũng fail; chỉ exact:<host> đi qua Gatekeeper mới thông; chạm ngưỡng budget giả lập thì tự dừng.
+
+Chạy thật, dán output thật.

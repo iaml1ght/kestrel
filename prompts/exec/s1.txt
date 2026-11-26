@@ -1,0 +1,11 @@
+Làm bước 1 thôi, các bước sau để sau.
+
+Việc cần làm: tải mã nguồn các repo về máy để dùng offline.
+Đích: /home/light/Downloads/clonegit (đã tồn tại, có sẵn Claude-BugHunter và google-ai, đừng đụng vào).
+Mỗi repo 1 thư mục con, git clone --depth 1, thư mục đã có thì git pull --ff-only.
+
+Danh sách: usestrix/strix, KeygraphHQ/shannon, GreyDGL/PentestGPT, xalgorix/xalgorix, 0x4m4/hexstrike-ai, GH05TCREW/pentestagent, six2dez/drift, caido/sdk-js, six2dez/burp-ai-agent.
+
+Sau khi xong: ghi MANIFEST.json gồm URL gốc, commit SHA (git rev-parse --short HEAD), license của từng repo (đánh dấu riêng shannon là AGPL-3.0). Repo nào clone lỗi hoặc rỗng thì ghi rõ lý do vào MANIFEST, không tự bịa.
+
+Yêu cầu output: chạy lệnh thật rồi dán output thật. Không mô tả lại nhiệm vụ, không viết đoạn giới thiệu, không hỏi lại.

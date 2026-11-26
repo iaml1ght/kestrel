@@ -1,0 +1,43 @@
+# Example engagement config. Copy it, then edit, then run:
+#   reconflow scope --config examples/scope.toml
+#   reconflow run   --config examples/scope.toml
+
+[program]
+name = "Example Corp public bug bounty"
+platform = "hackerone"
+authorized = false
+authorized_by = "https://hackerone.com/example - scope section, read 2026-11-20"
+
+[scope]
+include = ["example.com", "*.example.io", "exact:api.example.net"]
+exclude = ["status.example.com", "blog.example.com"]
+allow_private = false
+enforce_ips = false
+
+[run]
+workers = 16
+timeout = 12.0
+requests_per_second = 5.0
+max_body_bytes = 262144
+max_probe_assets = 400
+db = "state.db"
+out = "recon-out"
+verify_tls = true
+
+[external]
+enabled = true
+crtsh = true
+subfinder = true
+httpx = true
+katana = true
+nuclei = true
+gau = false
+nuclei_tags = ["tech", "exposure", "misconfig"]
+nuclei_exclude_tags = ["intrusive", "fuzz", "brute-force", "dos", "default-login"]
+timeout = 300.0
+
+[chain]
+# Read-only credential replay. GET only, same-host only, budget capped.
+enabled = true
+max_requests = 40
+replay_headers = ["Authorization", "X-Api-Key"]

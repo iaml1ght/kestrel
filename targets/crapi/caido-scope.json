@@ -1,0 +1,7 @@
+{
+  "name": "crapi-local",
+  "allowlist": [
+    "127.0.0.1"
+  ],
+  "denylist": []
+}

@@ -1,0 +1,9 @@
+{
+  "program": "crapi-local",
+  "in_scope": [
+    "127.0.0.1"
+  ],
+  "out_of_scope": [],
+  "note": "synced from /home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/targets/crapi/scope.toml",
+  "written_at": "2026-11-25T13:26:42+00:00"
+}

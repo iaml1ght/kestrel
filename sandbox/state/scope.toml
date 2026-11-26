@@ -1,0 +1,35 @@
+# Sandbox engagement scope. authorized=true is only for this local sandbox run;
+# copy the real program scope before pointing the sandbox at a real target.
+[program]
+name = "sandbox-egress-check"
+platform = "local"
+authorized = true
+authorized_by = "local sandbox self-test"
+
+[scope]
+include = ["example.com"]
+exclude = ["blog.example.com"]
+allow_private = false
+enforce_ips = false
+
+[identity]
+user_agent = "hunt-sandbox/1.0 (+authorized-security-research)"
+headers = []
+
+[rate_limit]
+requests_per_second = 2.0
+
+[run]
+workers = 4
+timeout = 10.0
+requests_per_second = 2.0
+max_body_bytes = 65536
+db = "state.db"
+out = "recon-out"
+verify_tls = true
+
+[external]
+enabled = false
+
+[chain]
+enabled = false

@@ -1,0 +1,92 @@
+{
+  "kind": "kestrel.finding/1",
+  "id": "reflected-payload-on-search-encoded",
+  "title": "Reflected payload on /search (encoded)",
+  "created_at": "2026-11-25T12:14:46+00:00",
+  "verdict": "REFUTED",
+  "gap": "fill this in: what single observation is still missing?",
+  "asset": {
+    "target": "http://127.0.0.1:3002",
+    "component": "/search",
+    "surface": "/search"
+  },
+  "scope": {
+    "program": "bench:local",
+    "in_scope_hosts": [
+      "127.0.0.1"
+    ],
+    "authorized_by": "local lab, allow_private=true",
+    "asserted_at": "2026-11-25T12:14:41+00:00"
+  },
+  "preconditions": [],
+  "claims": [
+    {
+      "claim": "payload reflected unescaped into HTML",
+      "observed": "<html><body>Results for: <div>&lt;script&gt;alert(1)&lt;/script&gt;</div></body>"
+    }
+  ],
+  "evidence": {
+    "requests": [
+      {
+        "role": "attacker",
+        "method": "GET",
+        "url": "http://127.0.0.1:3002/search?q=%3Cscript%3Ealert%281%29%3C/script%3E",
+        "status": 200,
+        "http_exchange_id": "ex-b317ff5b5946",
+        "response_excerpt": "<html><body>Results for: <div>&lt;script&gt;alert(1)&lt;/script&gt;</div></body>",
+        "response_sha256": "0d39a7570f3775ca156a804fd50b102012e65290709f18fd856521b64fda1c55"
+      },
+      {
+        "role": "owner",
+        "method": "GET",
+        "url": "http://127.0.0.1:3002/search?q=hello",
+        "status": 200,
+        "http_exchange_id": "ex-12fe8d66e109",
+        "response_excerpt": "<html><body>Results for: <div>hello</div></body></html>",
+        "response_sha256": "70a09951f4e15fd47a96b6495874e9c1071e323f6f7efce15bdec2c8784508ab"
+      },
+      {
+        "role": "control",
+        "method": "GET",
+        "url": "http://127.0.0.1:3002/search?q=%3Cscri",
+        "status": 200,
+        "http_exchange_id": "ex-474675dab0f1",
+        "response_excerpt": "<html><body>Results for: <div>&lt;scri</div></body></html>",
+        "response_sha256": "de3dc346bad168108845438e639a3b8647374266446ff1f4f108d7270804899a"
+      }
+    ],
+    "runtime": []
+  },
+  "controls": [
+    {
+      "name": "encoded-reflection",
+      "expected": "entity encoding present",
+      "observed": true
+    },
+    {
+      "name": "browser-execution",
+      "expected": "False",
+      "observed": false,
+      "waited_ms": 4000
+    }
+  ],
+  "reproduction": {
+    "runs": 0,
+    "stability": "0/0",
+    "command": "",
+    "steps": []
+  },
+  "impact": {
+    "data": "none: markup is encoded",
+    "who": "unauthenticated",
+    "scale": "one response",
+    "cwe": "CWE-79",
+    "cvss": "0.0"
+  },
+  "kill_criteria": [
+    "the second arm returns the same bytes as the baseline (no differential)",
+    "the control arm is denied with the same status as the attacker arm"
+  ],
+  "packet_sha256": "9a9fb72e8b3339fe636b7dc951e50a83986e9517b71c0b8350452c9ee161ee87",
+  "refuted_reason": "payload arrives entity-encoded ('Results for: <div>&lt;script&gt;alert(1)&lt;/scrip') and Chromium never set the marker for payload '\"><img src=x alt=\"\" onerror=\"window.verify_8c9cec93beeb=1\">': ['NOT_EXECUTED: marker never set within the budget']"
+}

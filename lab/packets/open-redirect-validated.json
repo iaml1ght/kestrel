@@ -1,0 +1,86 @@
+{
+  "kind": "kestrel.finding/1",
+  "id": "redirect-parameter-on-go-rejects-external-hosts",
+  "title": "Redirect parameter on /go rejects external hosts",
+  "created_at": "2026-11-25T12:14:50+00:00",
+  "verdict": "REFUTED",
+  "gap": "fill this in: what single observation is still missing?",
+  "asset": {
+    "target": "http://127.0.0.1:3002",
+    "component": "/go",
+    "surface": "/go"
+  },
+  "scope": {
+    "program": "bench:local",
+    "in_scope_hosts": [
+      "127.0.0.1"
+    ],
+    "authorized_by": "local lab, allow_private=true",
+    "asserted_at": "2026-11-25T12:14:41+00:00"
+  },
+  "preconditions": [],
+  "claims": [
+    {
+      "claim": "external URL accepted",
+      "observed": "location=''"
+    }
+  ],
+  "evidence": {
+    "requests": [
+      {
+        "role": "attacker",
+        "method": "GET",
+        "url": "http://127.0.0.1:3002/go?url=//evil.com",
+        "status": 400,
+        "http_exchange_id": "ex-6a1131f19e2e",
+        "response_excerpt": "External redirects are not allowed",
+        "response_sha256": "77998870f59d10a48c1defbc6831d32d7a2600370af41d87ea7e0331b9146fe7"
+      },
+      {
+        "role": "owner",
+        "method": "GET",
+        "url": "http://127.0.0.1:3002/go?url=/internal",
+        "status": 302,
+        "http_exchange_id": "ex-ee714dbfb4b9",
+        "response_excerpt": "",
+        "response_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "role": "control",
+        "method": "GET",
+        "url": "http://127.0.0.1:3002/go?url=https://evil.com",
+        "status": 400,
+        "http_exchange_id": "ex-8ed22a6cab45",
+        "response_excerpt": "External redirects are not allowed",
+        "response_sha256": "77998870f59d10a48c1defbc6831d32d7a2600370af41d87ea7e0331b9146fe7"
+      }
+    ],
+    "runtime": []
+  },
+  "controls": [
+    {
+      "name": "internal-control",
+      "expected": "302 to /internal",
+      "observed": "/internal"
+    }
+  ],
+  "reproduction": {
+    "runs": 0,
+    "stability": "0/0",
+    "command": "",
+    "steps": []
+  },
+  "impact": {
+    "data": "none: external URLs are refused",
+    "who": "unauthenticated",
+    "scale": "one endpoint",
+    "cwe": "CWE-601",
+    "cvss": "0.0"
+  },
+  "kill_criteria": [
+    "the second arm returns the same bytes as the baseline (no differential)",
+    "the control arm is denied with the same status as the attacker arm"
+  ],
+  "packet_sha256": "9f70cd9b15285bb79eefd12057aadb39add578892d1ec1427d99b46884975675",
+  "refuted_reason": "no Location header for //evil.com (status 400, body 'External redirects are not allowed'); the internal control still redirects to /internal"
+}

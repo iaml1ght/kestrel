@@ -1,0 +1,88 @@
+services:
+  # The only container with a route to the internet. Every other service sits on
+  # hunt_int (internal: true) and can therefore reach nothing but gatekeeper.
+  gatekeeper:
+    image: python:3.12-slim
+    profiles: ["", "strix"]
+    working_dir: /work
+    volumes:
+      - ../reconflow:/work:ro
+      - ./state:/state
+    environment:
+      PYTHONPATH: /work
+      PYTHONUNBUFFERED: "1"
+    command:
+      - python
+      - -m
+      - reconflow
+      - gatekeeper
+      - --config
+      - /state/scope.toml
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8081"
+      - --log
+      - /state/exchanges.jsonl
+    networks:
+      - hunt_int
+      - hunt_egress
+    restart: unless-stopped
+
+  # Bounded full-auto runner. No interface on hunt_egress: it cannot open a
+  # socket to anything except gatekeeper, by construction rather than by policy.
+  xalgorix:
+    build:
+      context: .
+      dockerfile: agent/Dockerfile
+    profiles: ["", "strix"]
+    depends_on:
+      gatekeeper:
+        condition: service_started
+    volumes:
+      - ./state:/state
+      - ${CLONEGIT_DIR:-../vendor/clonegit}/xalgorix:/opt/xalgorix:ro
+    environment:
+      HTTP_PROXY: http://gatekeeper:8081
+      HTTPS_PROXY: http://gatekeeper:8081
+      http_proxy: http://gatekeeper:8081
+      https_proxy: http://gatekeeper:8081
+      NO_PROXY: localhost,127.0.0.1,gatekeeper
+      XALGORIX_BOUNDED_CONTEXT: "true"
+      XALGORIX_MAX_TOKENS: "32000"
+      XALGORIX_TARGET: ${XALGORIX_TARGET:-}
+      XALGORIX_MAX_BUDGET: ${XALGORIX_MAX_BUDGET:-25}
+    command: ["sleep", "infinity"]
+    networks:
+      - hunt_int
+    restart: unless-stopped
+
+  # Fallback profile: same network shape, strix image instead of xalgorix.
+  strix:
+    build:
+      context: .
+      dockerfile: agent/Dockerfile
+    profiles: ["strix"]
+    depends_on:
+      gatekeeper:
+        condition: service_started
+    volumes:
+      - ./state:/state
+      - ${CLONEGIT_DIR:-../vendor/clonegit}/strix:/opt/strix:ro
+    environment:
+      HTTP_PROXY: http://gatekeeper:8081
+      HTTPS_PROXY: http://gatekeeper:8081
+      NO_PROXY: localhost,127.0.0.1,gatekeeper
+      XALGORIX_BOUNDED_CONTEXT: "true"
+      XALGORIX_MAX_TOKENS: "32000"
+      XALGORIX_MAX_BUDGET: ${XALGORIX_MAX_BUDGET:-25}
+    command: ["sleep", "infinity"]
+    networks:
+      - hunt_int
+
+networks:
+  # internal: no MASQUERADE, no default gateway route off the bridge.
+  hunt_int:
+    internal: true
+  hunt_egress:
+    driver: bridge

@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.kestrel/
+targets/
+packets/
+evidence/
+probes/
+coverage.json
+kestrel-scope.json
+dist/
+build/
+*.egg-info/
+dist/

@@ -1,0 +1,18 @@
+Bước 2, gồm 3 việc trong 2 repo local.
+
+Repo A: reconflow ở /home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/reconflow
+Repo B: kestrel-skills ở /home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills
+
+1) Ở cả reconflow/core.py và kestrel/scope.py: host trần mặc định phải là exact, không được hiểu thành wildcard.
+2) Thêm mục [identity] và [rate_limit] vào schema scope.toml, truyền -H, -rl, -fs fqdn vào adapters.py.
+3) Sửa bug đọc body rỗng trong stage js() khi gọi httpx, và thêm socket connect pin DNS.
+
+Kèm theo: viết scope-sync sinh kestrel-scope.json và file scope cho Caido/Burp/Gatekeeper từ scope.toml.
+
+Test bắt buộc, phải xanh hết. Lệnh chạy đúng (dùng đúng interpreter này, system python3 không có pytest):
+- repo B: cd /home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills && .venv/bin/python -m pytest -q           (baseline hiện tại: 53 passed)
+- repo A: cd /home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/reconflow && python3 -m unittest discover -s tests -q   (baseline hiện tại: Ran 42 tests, OK)
+Không được làm giảm số test so với baseline.
+- test hồi quy: include = ["uat.unico.app"] thì uat.unico.app PASS; uconf.uat.unico.app, 127.0.0.1, http://2852039166/, và 302 redirect sang domain khác đều phải REJECT với exit != 0.
+
+Chạy test thật, dán output thật. Code hoàn chỉnh, không TODO, chỉ stdlib.

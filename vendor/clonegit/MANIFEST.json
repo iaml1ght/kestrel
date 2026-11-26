@@ -1,0 +1,79 @@
+{
+  "generated_at": "2026-11-25T17:08:09+07:00",
+  "destination": "/home/light/Downloads/clonegit",
+  "repositories": [
+    {
+      "repo": "usestrix/strix",
+      "directory": "strix",
+      "url": "https://github.com/usestrix/strix.git",
+      "commit_sha": "935f823",
+      "license": "Apache-2.0",
+      "status": "ok"
+    },
+    {
+      "repo": "KeygraphHQ/shannon",
+      "directory": "shannon",
+      "url": "https://github.com/KeygraphHQ/shannon.git",
+      "commit_sha": "bade532",
+      "license": "AGPL-3.0",
+      "license_note": "AGPL-3.0 (strong copyleft)",
+      "status": "ok"
+    },
+    {
+      "repo": "GreyDGL/PentestGPT",
+      "directory": "PentestGPT",
+      "url": "https://github.com/GreyDGL/PentestGPT.git",
+      "commit_sha": "e8b1bb7",
+      "license": "MIT",
+      "status": "ok"
+    },
+    {
+      "repo": "xalgorix/xalgorix",
+      "directory": "xalgorix",
+      "url": "https://github.com/xalgorix/xalgorix.git",
+      "commit_sha": "54f684e",
+      "license": "Apache-2.0",
+      "status": "ok"
+    },
+    {
+      "repo": "0x4m4/hexstrike-ai",
+      "directory": "hexstrike-ai",
+      "url": "https://github.com/0x4m4/hexstrike-ai.git",
+      "commit_sha": "d689933",
+      "license": "MIT",
+      "status": "ok"
+    },
+    {
+      "repo": "GH05TCREW/pentestagent",
+      "directory": "pentestagent",
+      "url": "https://github.com/GH05TCREW/pentestagent.git",
+      "commit_sha": "5bcf872",
+      "license": "MIT",
+      "status": "ok"
+    },
+    {
+      "repo": "six2dez/drift",
+      "directory": "drift",
+      "url": "https://github.com/six2dez/drift.git",
+      "commit_sha": "181a474",
+      "license": "MIT",
+      "status": "ok"
+    },
+    {
+      "repo": "caido/sdk-js",
+      "directory": "sdk-js",
+      "url": "https://github.com/caido/sdk-js.git",
+      "commit_sha": "2f768e9",
+      "license": "MIT",
+      "status": "ok"
+    },
+    {
+      "repo": "six2dez/burp-ai-agent",
+      "directory": "burp-ai-agent",
+      "url": "https://github.com/six2dez/burp-ai-agent.git",
+      "commit_sha": "b1738c0",
+      "license": "MIT",
+      "status": "ok"
+    }
+  ]
+}

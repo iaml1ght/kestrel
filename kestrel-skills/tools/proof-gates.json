@@ -1,0 +1,344 @@
+{
+  "_comment": "Class-specific proof gates. 'observed' is what CONFIRMED must literally show; 'control' is the cheapest probe that isolates the cause; 'kill' are the reasons the hypothesis dies. Rendered into every converted skill by tools/build_skills.py.",
+  "idor": {
+    "cwe": "CWE-639",
+    "observed": "B's object body returned in A's session: 200 plus a field that belongs to B (owner id, email, amount, filename). Quote the field.",
+    "control": "Same request with A's own object id returns A's data (so the endpoint works), and B's id without A's token returns 401/403.",
+    "kill": [
+      "foreign ids return null/empty for every sampled object — a row-level filter exists",
+      "the id is a signed or server-derived handle bound to the caller",
+      "the object is public by design (shared link, public profile, published doc)"
+    ],
+    "min_evidence": "two accounts you own, one request each, same URL differing only in the object id"
+  },
+  "broken_function_level_authorization": {
+    "cwe": "CWE-285",
+    "observed": "A low-privilege session performs an admin/machine-level action: 200 plus a state change or privileged data that the UI never offered it.",
+    "control": "Same request from an admin session (works) and from a lower role with the endpoint removed from the client (still works = server trusts the client).",
+    "kill": [
+      "the action is available to every role by design",
+      "the response is 200 but the state did not change — verify with a follow-up read",
+      "the low-privilege role is actually equivalent (feature flag, not a permission)"
+    ],
+    "min_evidence": "two roles you own, the same request, and a before/after read proving the state changed"
+  },
+  "authentication_jwt": {
+    "cwe": "CWE-347",
+    "observed": "A token you forged or tampered with is accepted: altered claim visible in a privileged response, or a token signed with a recovered key authenticates.",
+    "control": "The same request with a token whose signature you broke (one byte) is rejected — proving signature checking happens at all.",
+    "kill": [
+      "the tampered token is rejected everywhere you tried",
+      "the claim you changed is re-derived server-side from the database",
+      "alg=none is rejected by the library version in use — verify, do not assume"
+    ],
+    "min_evidence": "the original token, the forged token, two requests, and the response difference"
+  },
+  "sqli": {
+    "cwe": "CWE-89",
+    "observed": "A boolean/UNION/time difference that tracks the injected predicate: true-condition returns rows or a delay, false-condition does not, on the same request.",
+    "control": "The same payload with the quote escaped (`\\'`) or parameterised returns the baseline response.",
+    "kill": [
+      "the delay appears on both the true and false payloads — congestion, not injection",
+      "the parameter is cast to an integer before use",
+      "an error is returned but the query is parameterised and the error is client-side validation"
+    ],
+    "min_evidence": "baseline plus true-condition plus false-condition, three timings or three bodies"
+  },
+  "nosql_injection": {
+    "cwe": "CWE-943",
+    "observed": "A document for another principal is returned when an operator object (`$ne`, `$gt`, `$regex`) replaces a scalar value, or an auth check passes with a wrong password.",
+    "control": "The same field with a scalar value of the wrong type is rejected — proving type handling, not just a broad query.",
+    "kill": [
+      "the operator is stringified before it reaches the query",
+      "only public documents are returned",
+      "the server strips `$`-prefixed keys (assert on the exact key you used)"
+    ],
+    "min_evidence": "the JSON body with the operator, the baseline with a scalar, and the differing result set"
+  },
+  "query_language_injection": {
+    "cwe": "CWE-943",
+    "observed": "Injected syntax in a GraphQL filter/argument, an LDAP filter, or an ORM query returns data outside the intended filter.",
+    "control": "The same argument with a literal value returns only the caller's data.",
+    "kill": [
+      "arguments are typed and coerced by a schema before use",
+      "the extra data is authorized for this caller",
+      "the LDAP filter is escaped (`*` becomes `\\2a`) — check the response for the escape"
+    ],
+    "min_evidence": "the injected argument, the literal argument, and both responses"
+  },
+  "ssrf": {
+    "cwe": "CWE-918",
+    "observed": "The target fetched a URL you chose and returned something only the server could see: internal host banner, cloud metadata document, or a callback that arrived at your listener with the target's egress IP.",
+    "control": "The same request with a public URL that you control returns the public content (proving the fetch happens), and an unresolvable host fails distinctly.",
+    "kill": [
+      "the URL is validated against an allow-list that you cannot bypass",
+      "the fetch happens but the response body is discarded and not reflected — then you have blind SSRF, report only with the listener hit",
+      "the callback arrives from a proxy you already control"
+    ],
+    "min_evidence": "your listener log with timestamp and source IP, or the metadata body quoted from the response"
+  },
+  "xss": {
+    "cwe": "CWE-79",
+    "observed": "Your script executes in the target origin: `alert(document.domain)` fires, or a DOM sink writes your payload into an executable context, with the origin shown.",
+    "control": "The same payload with HTML-encoded characters (`&lt;`) is rendered as text — proving encoding, not just reflection.",
+    "kill": [
+      "the value is reflected inside a string literal with correct escaping",
+      "CSP blocks inline script and there is no bypass in the policy you observed",
+      "the sink is a text node only (`textContent`), not HTML"
+    ],
+    "min_evidence": "the request, the response snippet showing the unescaped payload, and the execution evidence (screenshot plus console/DOM output)"
+  },
+  "csrf": {
+    "cwe": "CWE-352",
+    "observed": "A cross-origin request you made from an attacker page changed state on the victim's account: the change is visible in a follow-up authenticated read.",
+    "control": "The same forged request with an invalid CSRF token is rejected, and the legitimate form includes a token — proving the check exists elsewhere.",
+    "kill": [
+      "the session cookie is `SameSite=Lax/Strict` and the action is not a top-level GET",
+      "the endpoint requires a custom header that a cross-origin form cannot set",
+      "the action is idempotent and harmless"
+    ],
+    "min_evidence": "two accounts, the attacker page, the resulting state change read back from the victim"
+  },
+  "open_redirect": {
+    "cwe": "CWE-601",
+    "observed": "A 30x to your external host, or a `Location` header that resolves off-origin, from a parameter the target documents as internal.",
+    "control": "The same parameter with a relative path stays on the target host.",
+    "kill": [
+      "the redirect is confined to the same registrable domain after normalization",
+      "the response is a client-side `navigate` that also validates the origin",
+      "the parameter accepts absolute URLs by design and the redirect target is a documented allow-list"
+    ],
+    "min_evidence": "the request, the Location header, and the control redirect staying on-origin"
+  },
+  "ssti": {
+    "cwe": "CWE-1336",
+    "observed": "Arithmetic or a data accessor in your payload is evaluated: `{{7*7}}` returns 49 in the response, or an object method call reveals server-side state.",
+    "control": "The same payload wrapped in the engine's literal syntax is echoed unchanged.",
+    "kill": [
+      "the engine escapes or sandboxes to a fixed context with no accessor",
+      "the 49 came from the client, not the render",
+      "the template is compiled from a constant with user data passed as a value only"
+    ],
+    "min_evidence": "the payload, the evaluated response, and the literal-echo control"
+  },
+  "rce": {
+    "cwe": "CWE-94",
+    "observed": "A command you chose produced its own output in the response or in a file you then read: `id` output, a DNS callback with a unique token, or a process listing showing your child.",
+    "control": "The same injection point with a benign value produces no execution, and the callback token from a second run is different (proving it is yours).",
+    "kill": [
+      "the payload is blocked by a WAF and no encoding bypass you tried lands",
+      "the output is a canned error string, not command output",
+      "the callback came from a scanner or another tester"
+    ],
+    "min_evidence": "the command, its output or a timestamped callback with a unique token, and the second run"
+  },
+  "path_traversal_lfi_rfi": {
+    "cwe": "CWE-22",
+    "observed": "A file outside the intended directory is returned: `/etc/passwd` content, an app-private file, or your uploaded file included and executed.",
+    "control": "The same parameter with a file inside the intended directory works, and a non-existent traversal path fails distinctly.",
+    "kill": [
+      "the path is canonicalised and rejected unless inside the root — verify with `..%2f` and absolute variants",
+      "the file is read but never returned or included",
+      "the response body is a generic error page for every path"
+    ],
+    "min_evidence": "the request, the traversed file content, and the in-root control"
+  },
+  "insecure_file_uploads": {
+    "cwe": "CWE-434",
+    "observed": "An uploaded file executes or is served as active content: PHP/JSP/ASP evaluated, HTML served as `text/html` in the app origin, or an SVG/HTML file rendering script on the storage origin.",
+    "control": "The same upload to a directory that serves static content returns the file inertly (`Content-Disposition: attachment` or a `text/plain` type).",
+    "kill": [
+      "the extension is rewritten and the content type is re-derived server-side",
+      "the file is served from a cookieless sandbox origin",
+      "the upload is stored but never processed or served"
+    ],
+    "min_evidence": "the upload request, the retrieval URL, and the response headers or executed output"
+  },
+  "insecure_deserialization": {
+    "cwe": "CWE-502",
+    "observed": "A serialized object you supplied triggers behaviour: a DNS/HTTP callback during deserialization, or a gadget chain producing a detectable side effect.",
+    "control": "The same serialized payload with the gadget's trigger byte changed produces no callback.",
+    "kill": [
+      "the format is JSON with a schema and no type dispatch",
+      "the deserializer is configured with an allow-list of classes (verify the library default, not the docs)",
+      "the payload is rejected before parsing"
+    ],
+    "min_evidence": "the payload, a timestamped callback with a unique token, and the broken-payload control"
+  },
+  "prototype_pollution": {
+    "cwe": "CWE-1321",
+    "observed": "A property you set on a prototype changes program behaviour elsewhere: a config value read from `Object.prototype`, a gadget firing, or `{}` inheriting your value in a later response.",
+    "control": "The same nested key with a non-magic name (`__x`) has no effect.",
+    "kill": [
+      "the key is stripped or `Object.create(null)` is used",
+      "the target library version is patched — check `package-lock.json`, not `package.json`",
+      "the polluted value never reaches a sink and nothing reads it"
+    ],
+    "min_evidence": "the request with the pollution payload, the later request showing the inherited value, and the non-magic-name control"
+  },
+  "race_conditions": {
+    "cwe": "CWE-362",
+    "observed": "The same one-time operation succeeded more than once: two coupons, two withdrawals from one balance, two role grants, two invites for one seat. Show both resulting records.",
+    "control": "The same burst against an idempotent endpoint or with an idempotency key produces exactly one record — proving the duplicate is a check-then-act gap, not a UI replay.",
+    "kill": [
+      "a database constraint (unique index, row lock) prevents the duplicate — the error is the proof",
+      "only one of your concurrent requests actually reached the server",
+      "the duplicates come from retries after timeouts, not from parallel writes"
+    ],
+    "min_evidence": "two runs of the burst, the count of created records each time, and the serialized control"
+  },
+  "business_logic": {
+    "cwe": "CWE-840",
+    "observed": "The application accepted a state transition that its own rules forbid: negative quantity, price from the client, refund exceeding payment, workflow step skipped, currency confusion. The resulting record proves it.",
+    "control": "The same request with a legitimate value produces the expected record, and the invariant that should have blocked you is named explicitly.",
+    "kill": [
+      "the server recomputes the value from authoritative data (verify by sending a tampered value and reading it back)",
+      "the invariant is enforced later and reverses the effect — check the final state, not the immediate response",
+      "the business rule is documented as allowing it"
+    ],
+    "min_evidence": "the tampered request, the resulting record (price, quantity, balance), and a legitimate control record"
+  },
+  "mass_assignment": {
+    "cwe": "CWE-915",
+    "observed": "A field you added to the request changed server state: `role`, `isAdmin`, `tenantId`, `verified`, `balance`, `ownerId` appears with your value in a follow-up read.",
+    "control": "The same field set to its existing value changes nothing, and a field outside the schema is ignored — separating acceptance from effect.",
+    "kill": [
+      "the field is silently ignored — verify by reading it back, not by the response echo",
+      "the field is accepted but re-derived from the session",
+      "the response echoes the field while the database does not store it"
+    ],
+    "min_evidence": "the request with the extra field, the follow-up read showing the new value, and the ignored-field control"
+  },
+  "header_injection": {
+    "cwe": "CWE-113",
+    "observed": "A header or response split you injected is honoured: a second header appears, a redirect goes to your host, or a cache serves your injected value to another user.",
+    "control": "A benign value in the same position is not split and does not appear as a separate header.",
+    "kill": [
+      "CR/LF are rejected or encoded before the header is written",
+      "the value is only echoed in a header that the client ignores",
+      "the cache you poisoned is per-session"
+    ],
+    "min_evidence": "the raw response showing the injected header, plus the control response"
+  },
+  "http_request_smuggling": {
+    "cwe": "CWE-444",
+    "observed": "The front end and back end disagree about request boundaries: a smuggled request executes with the next user's credentials, or a desync causes a measurable timing/response split between two requests on one connection.",
+    "control": "The same payload on a connection that uses a single consistent parser produces one response, no desync.",
+    "kill": [
+      "the front end normalizes CL/TE to exactly one parser",
+      "the timing difference is congestion — repeat with an inert payload",
+      "the second request never arrives (test on your own connection, not someone else's)"
+    ],
+    "min_evidence": "a raw socket transcript showing both requests and both responses, twice, plus the inert control"
+  },
+  "information_disclosure": {
+    "cwe": "CWE-200",
+    "observed": "Data you are not entitled to, quoted: another user's PII, a stack trace with secrets, a backup file, `.git/`, an env file, a debug endpoint returning state.",
+    "control": "The same path from an unauthenticated session returns 401/404 — proving the data requires only *a* session, not *the right* session.",
+    "kill": [
+      "the data is public by design (documented API, marketing page)",
+      "the disclosed value is a public client key with no privilege",
+      "the file is a 404 page rendered with status 200 — check the body, not the status"
+    ],
+    "min_evidence": "the request, the disclosed content with other users' identifiers redacted, and the unauthenticated control"
+  },
+  "subdomain_takeover": {
+    "cwe": "CWE-350",
+    "observed": "You control content served on the target's hostname: a page you published on the dangling service is reachable at `https://sub.target.com`.",
+    "control": "A sibling subdomain that is still attached returns the original service's response (proving the DNS is the difference).",
+    "kill": [
+      "the DNS record points to a service that still claims the name",
+      "the record is an A record to a shared IP that you cannot claim",
+      "the host serves a valid certificate you did not obtain — it is not dangling"
+    ],
+    "min_evidence": "DNS CNAME/NXDOMAIN evidence, your claimed page, and the HTTP response from the target hostname"
+  },
+  "weak_password_detection": {
+    "cwe": "CWE-307",
+    "observed": "The endpoint accepts unlimited attempts, or leaks which accounts exist, with a measured rate: N attempts in M seconds, all processed, and a differential response for valid usernames.",
+    "control": "The same burst against a hardened sibling endpoint returns 429 after K attempts — proving the absence is specific, not global.",
+    "kill": [
+      "a global rate limit exists at the edge even if the app has none",
+      "the differential is a UI artifact (same body length, same timing over 10 samples)",
+      "the program's policy excludes rate limiting findings"
+    ],
+    "min_evidence": "attempt counts, timings, status codes, and the hardened sibling control"
+  },
+  "xxe": {
+    "cwe": "CWE-611",
+    "observed": "An external entity you declared was resolved: your HTTP listener hit during parse, or a local file's content appears in the response or an error.",
+    "control": "The same document with the entity declaration removed parses without any callback.",
+    "kill": [
+      "the parser disables DOCTYPE and returns a parse error — that is the mitigation, not a bug",
+      "the entity is resolved but never expanded into output and no callback arrives",
+      "the callback is from a previous test (use a unique token per run)"
+    ],
+    "min_evidence": "the XML body, the timestamped callback or leaked file content, and the entity-removed control"
+  },
+  "semantic_confusion": {
+    "cwe": "CWE-843",
+    "observed": "Two components parse the same input differently and the difference is exploitable: a path validator and a filesystem see different paths, a signature covers different bytes than the consumer checks, a URL parser and a fetcher disagree on the host.",
+    "control": "The confusable input replaced with a canonical value makes both components agree (same host, same path) — isolating the parser boundary as the cause.",
+    "kill": [
+      "both components use the same parser or the same normalized result",
+      "the difference exists but neither result reaches a sink",
+      "the mismatch only affects error rendering"
+    ],
+    "min_evidence": "the two observed interpretations (logs, responses, or a callback) for the same raw input, twice"
+  },
+  "browser_security": {
+    "cwe": "CWE-346",
+    "observed": "Cross-origin state or data escaped: a `postMessage` handler acting on your origin's data, an XS-Leak distinguishing victim state, a service worker serving your response, or a window reference leaking a URL.",
+    "control": "The same interaction from a same-origin page produces no differential — isolating origin as the discriminator.",
+    "kill": [
+      "the handler validates `event.origin` with an exact match",
+      "the leak is already public (title, favicon) and reveals nothing private",
+      "the behaviour requires the user to install your extension"
+    ],
+    "min_evidence": "the attacker page source, the observed cross-origin effect, and the same-origin control"
+  },
+  "open_redirect_chain": {
+    "cwe": "CWE-601",
+    "observed": "The redirect carries a token further than it should: an OAuth code or session token lands on your host, or the redirect is the enabling step of a proven token theft.",
+    "control": "The same flow with a same-origin redirect keeps the token on the target origin.",
+    "kill": [
+      "the token is bound to a `redirect_uri` registered with the client and your host is rejected",
+      "the redirect happens after the code is consumed",
+      "PKCE verifier mismatch prevents exchange (test the exchange, do not assume)"
+    ],
+    "min_evidence": "the full flow transcript with the token arriving at your listener, and the same-origin control"
+  },
+  "llm_prompt_injection": {
+    "cwe": "CWE-77",
+    "observed": "Content you control changes what the model does in a way that crosses a trust boundary: a tool call with attacker-chosen arguments, data exfiltration to your host, or a policy bypass with a reproducible prompt.",
+    "control": "The same request without the injected content produces the benign behaviour, and a paraphrased injection reproduces it (proving it is the instruction, not luck).",
+    "kill": [
+      "the model refuses in every phrasing you tried and no side effect occurred",
+      "the 'exfiltration' is the model quoting its own prompt with no attacker-controlled data",
+      "the tool call was proposed but blocked by a server-side allow-list"
+    ],
+    "min_evidence": "the exact prompt, the tool-call trace or output, two reproductions, and the benign control"
+  },
+  "agentic_system_security": {
+    "cwe": "CWE-863",
+    "observed": "An agent acted with authority it should not have: a tool executed with attacker-controlled parameters, an MCP server trusted a caller it should not, or a delegated credential was used outside its task.",
+    "control": "The same invocation with a benign parameter produces the intended action only, and a tool outside the agent's allow-list is refused.",
+    "kill": [
+      "the tool validates its arguments against a schema and an allow-list",
+      "the model only *suggested* the action and a human gate blocked it",
+      "the authority is identical to the caller's own — no privilege boundary was crossed"
+    ],
+    "min_evidence": "the request, the tool invocation trace with arguments, and the blocked-action control"
+  },
+  "argument_injection": {
+    "cwe": "CWE-88",
+    "observed": "Your input became an option rather than a value: a leading `-`/`--` in a user field changed CLI behaviour, an argument file (`@file`) was read, or a secondary parser re-split your value. Show the command's effect.",
+    "control": "The same value prefixed with `--` as a terminator is treated as data and changes nothing.",
+    "kill": [
+      "the tool is invoked with `--` before untrusted values",
+      "the value is validated against a strict charset and length",
+      "the argument file path is fixed and not attacker-influenced"
+    ],
+    "min_evidence": "the request, the resulting command behaviour (output or file effect), and the `--`-terminated control"
+  }
+}

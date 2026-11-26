@@ -1,0 +1,91 @@
+{
+  "kind": "kestrel.finding/1",
+  "id": "payload-reflected-in-json-on-api-search",
+  "title": "Payload reflected in JSON on /api/search",
+  "created_at": "2026-11-25T12:14:50+00:00",
+  "verdict": "REFUTED",
+  "gap": "fill this in: what single observation is still missing?",
+  "asset": {
+    "target": "http://127.0.0.1:3002",
+    "component": "/api/search",
+    "surface": "/api/search"
+  },
+  "scope": {
+    "program": "bench:local",
+    "in_scope_hosts": [
+      "127.0.0.1"
+    ],
+    "authorized_by": "local lab, allow_private=true",
+    "asserted_at": "2026-11-25T12:14:41+00:00"
+  },
+  "preconditions": [],
+  "claims": [
+    {
+      "claim": "payload reflected in a JSON body",
+      "observed": "{\"query\": \"<script>alert(1)</script>\", \"results\": []}"
+    }
+  ],
+  "evidence": {
+    "requests": [
+      {
+        "role": "attacker",
+        "method": "GET",
+        "url": "http://127.0.0.1:3002/api/search?q=%3Cscript%3Ealert%281%29%3C/script%3E",
+        "status": 200,
+        "http_exchange_id": "ex-3786d5955a7b",
+        "response_excerpt": "{\"query\": \"<script>alert(1)</script>\", \"results\": []}",
+        "response_sha256": "332559ac1edb4fce0b34455ace782acbfc18afd525a0555ca6983d205f7d6262"
+      },
+      {
+        "role": "owner",
+        "method": "GET",
+        "url": "http://127.0.0.1:3002/api/search?q=hello",
+        "status": 200,
+        "http_exchange_id": "ex-3f05f5298d17",
+        "response_excerpt": "{\"query\": \"hello\", \"results\": []}",
+        "response_sha256": "2f0048e28540e8ca698b25f68e0b64113b1b4e3d20c8d20424807cbdc9998433"
+      },
+      {
+        "role": "control",
+        "method": "GET",
+        "url": "http://127.0.0.1:3002/api/search?q=",
+        "status": 200,
+        "http_exchange_id": "ex-f2fa50872d9f",
+        "response_excerpt": "{\"query\": \"\", \"results\": []}",
+        "response_sha256": "7890119bb05d64ed85dd5d182f188a48537af615b45f88028c7bf277529dfcaf"
+      }
+    ],
+    "runtime": []
+  },
+  "controls": [
+    {
+      "name": "content-type",
+      "expected": "application/json",
+      "observed": true
+    },
+    {
+      "name": "browser-execution",
+      "expected": "False",
+      "observed": false
+    }
+  ],
+  "reproduction": {
+    "runs": 0,
+    "stability": "0/0",
+    "command": "",
+    "steps": []
+  },
+  "impact": {
+    "data": "none: JSON body is not parsed as HTML",
+    "who": "unauthenticated",
+    "scale": "one response",
+    "cwe": "CWE-79",
+    "cvss": "0.0"
+  },
+  "kill_criteria": [
+    "the second arm returns the same bytes as the baseline (no differential)",
+    "the control arm is denied with the same status as the attacker arm"
+  ],
+  "packet_sha256": "27281d32884139edf33297798f11bf538b1dc809acafff116aa3f676012fae03",
+  "refuted_reason": "response content-type is application/json: the quote characters survive, but Chromium never set the marker for payload '\"><img src=x alt=\"\" onerror=\"window.verify_7d8fe57368a2=1\">' \u2014 no element is built from a JSON body"
+}

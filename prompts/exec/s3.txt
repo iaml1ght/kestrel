@@ -1,0 +1,11 @@
+Bước 3: dựng chốt chặn ra vào ở máy local và cụm proxy có AI đọc traffic.
+
+1) Viết Gatekeeper nhẹ (hoặc Caido Workflow + local upstream proxy): chỉ cho đi qua đúng allowlist, tự gắn header [identity], giữ token-bucket [rate_limit] kèm backoff khi gặp 429, và bọc lớp che token trước khi nội dung được gửi ra LLM.
+2) Build six2dez/drift (pnpm build ra dist/drift.zip), cài @caido/sdk-client, và bản fullJar của custom-ai-agent nếu dùng Burp. Vá thêm bước check_scope cứng ngay trước lệnh send_request của Drift.
+
+Nghiệm thu bằng listener local:
+(a) request tới host trong allowlist: nhận đủ header X-Bug-Bounty, bị giữ đúng nhịp RPS đã cấu hình.
+(b) request tới uconf.uat.unico.app: bị cắt ngay bằng mã 451, không có gói nào ra ngoài.
+(c) Drift và sdk-client đọc được history qua HTTPQL, và bị chặn khi cố send_request ra ngoài allowlist.
+
+Chạy thật, dán output thật, không mô tả lại nhiệm vụ.

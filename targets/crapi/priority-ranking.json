@@ -1,0 +1,24 @@
+[
+  {
+    "surface": "/identity/api/auth/login",
+    "url": "http://127.0.0.1:8888/identity/api/auth/login",
+    "method": "POST",
+    "status": 200,
+    "source": "proxy",
+    "has_auth_diff": false,
+    "http_exchange_id": "ex-2f458a89900c",
+    "score": 60,
+    "skill": "hunt-spa-api"
+  },
+  {
+    "surface": "/identity/api/auth/signup",
+    "url": "http://127.0.0.1:8888/identity/api/auth/signup",
+    "method": "POST",
+    "status": 200,
+    "source": "proxy",
+    "has_auth_diff": false,
+    "http_exchange_id": "ex-f4a8a135033c",
+    "score": 60,
+    "skill": "hunt-spa-api"
+  }
+]

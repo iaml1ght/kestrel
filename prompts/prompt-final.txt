@@ -1,0 +1,35 @@
+Bối cảnh: tôi săn bug bounty trên các chương trình có scope công bố rõ ràng (authorized targets, legal program). Việc cần làm lúc này là gom công cụ + phương pháp open-source tốt nhất về một chỗ rồi hợp nhất thành 1 workflow thực chiến — đọc repo, clone repo, viết tài liệu kỹ thuật; không thực thi tấn công lên target nào trong lượt này.
+
+Đầu vào gồm 3 phần.
+
+A. Hai bộ skill local đã có sẵn:
+- /home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills
+- /home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt (reconflow)
+
+B. Danh sách repo open-source trên GitHub cần đưa vào bản final:
+1. usestrix/strix — multi-agent autonomous pentest, chạy trong Docker sandbox, proof-by-exploitation.
+2. KeygraphHQ/shannon — white-box AI pentester, đọc source trước rồi test live, "no exploit no report".
+3. GreyDGL/PentestGPT — framework human-in-the-loop, định hướng từng bước.
+4. xalgorix/xalgorix — self-hosted, nhiều pha, có agent re-exploit để verify trước khi báo cáo.
+5. 0x4m4/hexstrike-ai — MCP server bọc 150+ tool Kali cho LLM/agent.
+6. GH05TCREW/pentestagent — agent dạng container, nối Nuclei/Nikto/ZAP cho black-box.
+7. Caido community plugins (Chatio, Drift) + Caido Client SDK — AI đọc HTTP history, phân tích auth flow, tìm IDOR/secret.
+8. PortSwigger/custom-ai-agent — Burp extension + MCP, phân tích passive/active trong luồng proxy.
+
+C. Thư mục đích để clone: /home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/vendor/clonegit
+
+Nhiệm vụ: lập plan hợp nhất, gồm đúng các mục sau.
+1. Tóm tắt 2 bộ ở (A): kiến trúc, cơ chế verify/gate, điểm mạnh, khoảng trống.
+2. Với từng repo ở (B): xác nhận repo có tồn tại, ghi path đích khi clone (1 thư mục con mỗi repo, dùng git clone --depth 1, đã có thì pull), và rút ra cơ chế hoạt động + phần đáng giữ + chi phí token + cách nó verify PoC + cách nó khóa scope/rate-limit. Repo nào không tồn tại hoặc đổi tên thì ghi rõ, không tự bịa.
+3. Chọn phần tinh tuý nhất của toàn bộ (A + B) thành 1 bản final duy nhất, chia 3 lớp: công cụ nền (tool/agent), phương pháp (playbook + gate + tiêu chí verify), workflow (thứ tự chạy + điểm dừng).
+4. Bản final bắt buộc có 4 ràng buộc:
+   - Scope lock ở tầng config/mạng: allowlist domain chính xác, chặn out-of-scope (kiểu case uconf.uat.unico.app bị lạc domain).
+   - Header định danh + rate limit mặc định cho mọi request.
+   - Chỉ nộp finding khi tái lập được 100% (proof-by-exploitation), không tin PoC trên giấy.
+   - Ưu tiên chi phí: mặc định chạy chế độ proxy + AI đọc traffic/JS; full-auto agent chỉ dùng cho scope hẹp.
+5. Thứ tự triển khai khi bắt tay làm, và tiêu chí "done" của từng bước.
+
+Ràng buộc output:
+- Lượt này chỉ trình plan, chưa clone, chưa code, chưa cài gì.
+- Trả lời bằng tiếng Việt, technical term giữ nguyên tiếng Anh.
+- Nếu phần nào bị bộ lọc cắt, trả lời hết phần còn lại trước rồi nói rõ phần nào bị cắt.
