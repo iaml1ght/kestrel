@@ -14,7 +14,7 @@ Legend: DONE = acceptance command run and green. PARTIAL = code exists, acceptan
 
 ## Numbers to keep
 
-- reconflow tests: **343** (current; 95 at step 4)
+- reconflow tests: **344** (current; 95 at step 4)
 - kestrel tests: **54 passed**
 - kestrel skills: **151** (150 + `core/hunt`)
 - bench calibration: precision **100%**, recall **100%**, false positives **0**
@@ -162,7 +162,7 @@ they now use `state.current_packet`. Tests 118 OK. Screenshot `targets/crapi/ui-
 
 ## Phases 2–4: survival, low-level oracles, unified console (DONE)
 
-Acceptance: `cd reconflow && python3 -m unittest discover -s tests` → **Ran 343, OK**.
+Acceptance: `cd reconflow && python3 -m unittest discover -s tests` → **Ran 344, OK**.
 Every module below also compiles and imports with the system Python; no new dependency
 was added.
 
@@ -174,7 +174,7 @@ was added.
 | 3 Confirmers | Existing authz/XSS plus `write_bola`, `sqli_error`, `sqli_time`, `sqli_boolean`, `ssti_arithmetic`, `lfi_file_read`; `MISSING:` ⇒ INCONCLUSIVE; registry | `confirmers.py` | `test_confirmers_ext.py` (17) |
 | 3 Scope adapters | nmap proxychains wrapper or explicit direct override; ffuf `-x` mandatory; Burp/Caido/MCP request validation; sanitised argv + JSONL tool evidence (0600) | `scope_tools.py` | `test_scope_tools.py` (15) |
 | 4 Dashboard | token cookie, CSRF header, Origin check, path-jailed session names, JSON/multipart CSV upload, approve, severity-filtered Morning Report, hive prompt/approval proxy | `dashboard.py`, `dashboard_page.py` | `test_dashboard.py` (6) |
-| CLI wiring | `accounts`, `canary`, `mailbox`, `auth`, `hitl`, `oob`, `confirm`, `scoped-tool`, `dashboard` | `cli.py` | `test_cli_new.py` (5) |
+| CLI wiring | `accounts`, `canary`, `mailbox`, `auth`, `hitl`, `oob`, `confirm` (including `write_bola`), `scoped-tool`, `dashboard` | `cli.py` | `test_cli_new.py` (6) |
 | MCP wiring | `canary_check`, `auth_run`, `oob_probe`, `verify_candidate`, `scoped_tool_plan` plus the P2-extension tools below (20 total) | `mcp_server.py` | `test_mcp_server.py` |
 
 Design constraints kept: every target request still passes through the gatekeeper;
@@ -187,7 +187,7 @@ MailHog `8025`.
 ## Phase 2 extension: real history, scoring, hunt plans (DONE)
 
 Long-horizon features that used to be stubs now have complete implementations.
-Acceptance: `cd reconflow && python3 -m unittest discover -s tests` → **Ran 343, OK**;
+Acceptance: `cd reconflow && python3 -m unittest discover -s tests` → **Ran 344, OK**;
 `cd kestrel-skills && .venv/bin/python -m pytest` → **54 passed**.
 
 | Area | Delivered | Key files | Tests |

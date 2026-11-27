@@ -18,7 +18,7 @@ Toolchain săn bug có bằng chứng: scope gate → proxy ghi log → recon �
 
 ```bash
 # test (bắt buộc xanh trước khi nói xong)
-cd reconflow && python3 -m unittest discover -s tests      # 343 OK
+cd reconflow && python3 -m unittest discover -s tests      # 344 OK
 cd kestrel-skills && .venv/bin/python -m pytest            # 54 passed  (python3 -m pytest KHÔNG có)
 
 # engagement mẫu: targets/crapi

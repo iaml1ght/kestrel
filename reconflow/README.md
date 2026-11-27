@@ -119,7 +119,7 @@ status on an admin panel is a lead worth chasing.
 python3 -m unittest discover -s tests -t . -v
 ```
 
-343 tests cover scope matching, authorisation refusal, private-address blocking,
+344 tests cover scope matching, authorisation refusal, private-address blocking,
 redirect escape attempts, state diffing, credential harvest, read-only replay,
 WAF/account survival, OOB and low-level confirmers, recon import, MCP history,
 TOTP/OAuth, CVSS/SARIF, hunt planning, dashboard auth and a stubbed end-to-end run.

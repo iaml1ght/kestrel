@@ -80,6 +80,25 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 0, err)
         self.assertEqual(json.loads(out)["verdict"], "PASS")
 
+    def test_confirm_write_bola_marker_and_control(self):
+        marker = "kestrel-write-proof-7f31"
+        arms = {
+            "owner_before": {"method": "GET", "status": 200, "body": '{"name":"original"}'},
+            "attacker_write": {"method": "PATCH", "status": 204, "body": ""},
+            "owner_after": {"method": "GET", "status": 200, "body": f'{{"name":"{marker}"}}'},
+            "control_write": {"method": "PATCH", "status": 401, "body": '{"error":"unauthorized"}'},
+        }
+        path = self.root / "write-arms.json"
+        path.write_text(
+            json.dumps({"confirmer": "write_bola", "arms": arms, "kwargs": {"marker": marker}}),
+            encoding="utf-8",
+        )
+        code, out, err = self.run_cli("confirm", "--input", str(path))
+        self.assertEqual(code, 0, err)
+        payload = json.loads(out)
+        self.assertEqual(payload["verdict"], "PASS")
+        self.assertEqual(payload["claims"], ["cross-account write persisted on the resource"])
+
     def test_mailbox_offline_extracts_link(self):
         inbox = self.root / "mail"
         inbox.mkdir()
