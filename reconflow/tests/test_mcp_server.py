@@ -87,10 +87,25 @@ class MCPServerTest(unittest.TestCase):
         self.assertEqual(resp["result"]["serverInfo"]["name"], "kestrel-mcp")
         listed = self.server.handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
         names = {t["name"] for t in listed["result"]["tools"]}
-        self.assertEqual(len(names), 11)
+        self.assertGreaterEqual(len(names), 20)
         self.assertTrue({"list_sessions", "import_scope_csv", "approve_scope", "morning_report",
                          "verify_finding", "hive_status", "hive_run_prompt", "hive_decide_approval",
-                         "hive_manage_routine"}.issubset(names))
+                         "hive_manage_routine", "canary_check", "auth_run", "oob_probe",
+                         "verify_candidate", "scoped_tool_plan", "hunt_plan", "report_sarif",
+                         "import_recon", "intercept_history"}.issubset(names))
+
+    def test_verify_candidate_and_unknown_confirmer(self):
+        arms = {
+            "owner": {"status": 200, "body": "same-marker"},
+            "attacker": {"status": 200, "body": "same-marker"},
+            "control": {"status": 401, "body": "denied"},
+        }
+        out, is_err = self.server.call_tool("verify_candidate", {"confirmer": "authz_matrix", "arms": arms})
+        self.assertFalse(is_err, out)
+        self.assertEqual(json.loads(out)["verdict"], "PASS")
+        out, is_err = self.server.call_tool("verify_candidate", {"confirmer": "no_such_confirmer", "arms": arms})
+        self.assertTrue(is_err)
+        self.assertIn("confirmer error", out)
 
     def test_csv_import_approve_verify_and_morning_report_flow(self):
         csv_text = "identifier,asset_type,instruction,eligible_for_bounty,eligible_for_submission\napi.shop.test,URL,No DoS,true,true\n"

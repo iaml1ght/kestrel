@@ -125,3 +125,31 @@ only route out is the gatekeeper container. Verified:
 - `XALGORIX_TARGET` must be `exact:<host>`; budget must be > 0.
 
 The agent cannot widen scope even if it tries, because there is no route to try.
+
+## G5 — Instrument gates (OOB, account, WAF)
+
+These are not target scope gates; they decide whether a *measurement* is admissible:
+
+| Gate | Passes only when | Otherwise |
+|---|---|---|
+| OOB | the callback carries the registered token and the recorded source, and the payload was actually placed in the target request | `INCONCLUSIVE` (no listener / no callback) |
+| Account | the vault is 0600, the canary saw an authenticated 200, and the run used that exact slot | `EXPIRED` / abort the run |
+| WAF breaker | the host is below `failure_threshold` in `window_seconds` | stop the host for `cooldown_seconds`; report coverage, do not rotate identities to evade |
+| Dashboard | token cookie + `X-Requested-With` + same-origin and a path-jailed session name | `401` / `403` / `400` |
+
+An OOB hit proves *a request arrived*, not that the vulnerable parameter caused it.
+Correlate it with the exact payload, timestamp and exchange id before writing a claim.
+A WAF trip is a stop signal for that host, never an invitation to bypass the WAF.
+
+## G6 — Evidence for write/BOLA arms
+
+`write_bola` and SQLi/SSTI/LFI confirmers consume arms, not prose. Keep all of:
+
+- the owner-before and owner-after reads (same object id);
+- the attacker write and the attacker read-back;
+- a negative control (no credential, wrong object, or malformed input);
+- the exact gatekeeper `http_exchange_id` for every arm.
+
+If any arm is missing, the confirmer returns `FAIL` or `INCONCLUSIVE`; the packet
+gate still has the final say. A write test must use a disposable object and must not
+delete or pay; if the program forbids state change, the arm stays `NOT_TESTED`.

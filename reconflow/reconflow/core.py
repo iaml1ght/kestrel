@@ -10,6 +10,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
+from .waf import WafConfig
+
 
 class ConfigError(Exception):
     """Configuration is missing, malformed, or unsafe."""
@@ -176,6 +178,7 @@ class RunConfig:
     workers: int = 16
     timeout: float = 12.0
     max_body_bytes: int = 262144
+    max_request_bytes: int = 4 * 1024 * 1024
     db: str = "state.db"
     out: str = "recon-out"
     user_agent: str = "reconflow/1.0 (+authorized-security-research)"
@@ -247,6 +250,7 @@ class Config:
     chain: ChainConfig = field(default_factory=ChainConfig)
     identity: IdentityConfig = field(default_factory=IdentityConfig)
     rate_limit: RateLimitConfig = field(default_factory=RateLimitConfig)
+    waf: WafConfig = field(default_factory=WafConfig)
     source_path: Path | None = None
 
 
@@ -337,6 +341,7 @@ def load_config(path: str | Path) -> Config:
     chain_table = _require_table(data, "chain")
     identity_table = _require_table(data, "identity")
     rate_limit_table = _require_table(data, "rate_limit")
+    waf_table = _require_table(data, "waf")
 
     name = program.get("name", "")
     if not isinstance(name, str) or not name.strip():
@@ -387,6 +392,13 @@ def load_config(path: str | Path) -> Config:
         max_body_bytes=_as_int(
             run_table.get("max_body_bytes"), "run.max_body_bytes", 262144, 1024, 8388608
         ),
+        max_request_bytes=_as_int(
+            run_table.get("max_request_bytes"),
+            "run.max_request_bytes",
+            4 * 1024 * 1024,
+            1024,
+            64 * 1024 * 1024,
+        ),
         db=str(run_table.get("db", "state.db")),
         out=str(run_table.get("out", "recon-out")),
         user_agent=str(
@@ -424,6 +436,22 @@ def load_config(path: str | Path) -> Config:
         or ChainConfig.replay_headers,
     )
 
+    waf = WafConfig(
+        enabled=_as_bool(waf_table.get("enabled"), "waf.enabled", True),
+        failure_threshold=_as_int(
+            waf_table.get("failure_threshold"), "waf.failure_threshold", 3, 1, 100
+        ),
+        window_seconds=_as_float(
+            waf_table.get("window_seconds"), "waf.window_seconds", 120.0, 1.0, 86400.0
+        ),
+        cooldown_seconds=_as_float(
+            waf_table.get("cooldown_seconds"), "waf.cooldown_seconds", 60.0, 0.0, 86400.0
+        ),
+        half_open_max=_as_int(waf_table.get("half_open_max"), "waf.half_open_max", 1, 1, 16),
+        trip_on_429=_as_bool(waf_table.get("trip_on_429"), "waf.trip_on_429", True),
+        max_hosts=_as_int(waf_table.get("max_hosts"), "waf.max_hosts", 512, 1, 65536),
+    )
+
     return Config(
         scope=scope,
         run=run,
@@ -431,5 +459,6 @@ def load_config(path: str | Path) -> Config:
         chain=chain,
         identity=identity,
         rate_limit=rate_limit,
+        waf=waf,
         source_path=source,
     )

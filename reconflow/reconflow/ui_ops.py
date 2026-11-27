@@ -142,6 +142,13 @@ def config_to_dict(config: Config) -> dict[str, Any]:
             "enabled": config.chain.enabled,
             "max_requests": config.chain.max_requests,
         },
+        "waf": {
+            "enabled": config.waf.enabled,
+            "failure_threshold": config.waf.failure_threshold,
+            "window_seconds": config.waf.window_seconds,
+            "cooldown_seconds": config.waf.cooldown_seconds,
+            "trip_on_429": config.waf.trip_on_429,
+        },
         "raw_toml": raw_text,
     }
 
@@ -183,6 +190,7 @@ def validate_and_write_scope_toml(source_path: Path, payload: dict[str, Any]) ->
     run_in = payload.get("run") if isinstance(payload.get("run"), dict) else {}
     ext_in = payload.get("external") if isinstance(payload.get("external"), dict) else {}
     chain_in = payload.get("chain") if isinstance(payload.get("chain"), dict) else {}
+    waf_in = payload.get("waf") if isinstance(payload.get("waf"), dict) else {}
 
     requested_auth = prog_in.get("authorized")
     if requested_auth is True and not existing_authorized:
@@ -197,6 +205,7 @@ def validate_and_write_scope_toml(source_path: Path, payload: dict[str, Any]) ->
     existing_run = existing_raw.get("run") or {}
     existing_ext = existing_raw.get("external") or {}
     existing_chain = existing_raw.get("chain") or {}
+    existing_waf = existing_raw.get("waf") or {}
 
     name = str(prog_in.get("name", existing_prog.get("name", "")) or "").strip()
     if not name:
@@ -309,6 +318,27 @@ def validate_and_write_scope_toml(source_path: Path, payload: dict[str, Any]) ->
     if not 0 <= chain_max <= 500:
         raise ConfigError("chain.max_requests phải nằm trong [0, 500]")
 
+    waf_enabled = bool(waf_in.get("enabled", existing_waf.get("enabled", True)))
+    try:
+        waf_threshold = int(waf_in.get("failure_threshold", existing_waf.get("failure_threshold", 3)))
+    except (TypeError, ValueError) as exc:
+        raise ConfigError("waf.failure_threshold phải là số nguyên") from exc
+    if not 1 <= waf_threshold <= 100:
+        raise ConfigError("waf.failure_threshold phải nằm trong [1, 100]")
+    try:
+        waf_window = float(waf_in.get("window_seconds", existing_waf.get("window_seconds", 120.0)))
+    except (TypeError, ValueError) as exc:
+        raise ConfigError("waf.window_seconds phải là số") from exc
+    if not 1.0 <= waf_window <= 86400.0:
+        raise ConfigError("waf.window_seconds phải nằm trong [1.0, 86400.0]")
+    try:
+        waf_cooldown = float(waf_in.get("cooldown_seconds", existing_waf.get("cooldown_seconds", 60.0)))
+    except (TypeError, ValueError) as exc:
+        raise ConfigError("waf.cooldown_seconds phải là số") from exc
+    if not 0.0 <= waf_cooldown <= 86400.0:
+        raise ConfigError("waf.cooldown_seconds phải nằm trong [0.0, 86400.0]")
+    waf_trip_429 = bool(waf_in.get("trip_on_429", existing_waf.get("trip_on_429", True)))
+
     lines = [
         "# reconflow engagement config (saved via UI config validator)",
         "",
@@ -353,6 +383,13 @@ def validate_and_write_scope_toml(source_path: Path, payload: dict[str, Any]) ->
             "[chain]",
             f"enabled = {'true' if chain_enabled else 'false'}",
             f"max_requests = {chain_max}",
+            "",
+            "[waf]",
+            f"enabled = {'true' if waf_enabled else 'false'}",
+            f"failure_threshold = {waf_threshold}",
+            f"window_seconds = {waf_window}",
+            f"cooldown_seconds = {waf_cooldown}",
+            f"trip_on_429 = {'true' if waf_trip_429 else 'false'}",
             "",
         ]
     )

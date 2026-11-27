@@ -203,10 +203,24 @@ class UiState:
             else:
                 headers["Authorization"] = f"Bearer {token}"
 
-        opener = urllib.request.build_opener(
-            urllib.request.ProxyHandler({"http": self.proxy, "https": self.proxy})
-        )
-        request = urllib.request.Request(url, data=payload, headers=headers, method=method)
+        max_body = self.config.run.max_body_bytes
+        if url.startswith("https://"):
+            proxy_base = self.proxy.rstrip("/")
+            if not proxy_base.startswith(("http://", "https://")):
+                proxy_base = "http://" + proxy_base
+            headers["X-Gatekeeper-Forward"] = url
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            request = urllib.request.Request(
+                f"{proxy_base}/_gatekeeper/forward",
+                data=payload,
+                headers=headers,
+                method=method,
+            )
+        else:
+            opener = urllib.request.build_opener(
+                urllib.request.ProxyHandler({"http": self.proxy, "https": self.proxy})
+            )
+            request = urllib.request.Request(url, data=payload, headers=headers, method=method)
         status = 0
         resp_headers: dict[str, str] = {}
         raw = b""
@@ -214,11 +228,14 @@ class UiState:
             with opener.open(request, timeout=self.config.run.timeout) as resp:
                 status = resp.status
                 resp_headers = dict(resp.headers)
-                raw = resp.read()
+                raw = resp.read(max_body)
         except urllib.error.HTTPError as exc:
             status = exc.code
             resp_headers = dict(exc.headers or {})
-            raw = exc.read() or b""
+            try:
+                raw = exc.read(max_body) or b""
+            finally:
+                exc.close()
         except urllib.error.URLError as exc:
             raise ScopeError(f"proxy unreachable at {self.proxy}: {exc.reason}") from exc
 

@@ -14,7 +14,7 @@ Legend: DONE = acceptance command run and green. PARTIAL = code exists, acceptan
 
 ## Numbers to keep
 
-- reconflow tests: **95** (baseline before step 4 was 50)
+- reconflow tests: **248** (current; 95 at step 4)
 - kestrel tests: **54 passed**
 - kestrel skills: **151** (150 + `core/hunt`)
 - bench calibration: precision **100%**, recall **100%**, false positives **0**
@@ -81,8 +81,12 @@ none of them will show up on loopback.
   `PATH` binary): `caido-scope.json` / `burp-scope.json` are generated and
   unit-tested, and `build/drift/dist/drift.zip` builds (2.5M), but the in-app filter step is
   still a manual import.
-- `oob_callback` needs a listener the operator runs; without one the verdict is
-  `INCONCLUSIVE` by design.
+- OOB needs either an Interactsh server or `reconflow oob serve`; without one the
+  verdict is `INCONCLUSIVE` by design.
+- `nmap`/`proxychains4` are not installed on this host, so the nmap adapter is
+  command-tested only; ffuf is installed at `~/.local/bin/ffuf`.
+- CAPTCHA solving remains human-in-the-loop by design; `hitl` queues the exact
+  request and `auth --action resume` replays it.
 
 ---
 
@@ -140,3 +144,52 @@ they now use `state.current_packet`. Tests 118 OK. Screenshot `targets/crapi/ui-
   adam007's order + phone, control 500). Third endpoint confirmed end to end.
 - Known regression risk documented: only `GET` is wired, so a POST-only object stays
   `INCONCLUSIVE`.
+
+---
+
+## Phases 2–4: survival, low-level oracles, unified console (DONE)
+
+Acceptance: `cd reconflow && python3 -m unittest discover -s tests` → **Ran 342, OK**.
+Every module below also compiles and imports with the system Python; no new dependency
+was added.
+
+| Phase | Delivered | Key files | Tests |
+|---|---|---|---|
+| 2 WAF circuit breaker | `WafConfig`, per-host failure window, cooldown, `429`/challenge trip, gatekeeper `/_gatekeeper/breaker` + `waf-events.jsonl` | `waf.py`, `core.py`, `gatekeeper.py`, `net.py` | `test_waf.py` |
+| 2 Account survival | `Account`/`AccountStore` (0600, redacted public view), `AuthCanary` classification, `CanaryService` watch, IMAP readonly + `.eml` poller, `AuthRunner` register/login/probe/ensure/resume, `HitlQueue` | `accounts.py`, `mailbox.py`, `authflow.py` | `test_accounts.py` (16), `test_mailbox.py` (12), `test_authflow.py` (7) |
+| 3 OOB | zbase32, Interactsh register/poll/RSA-OAEP+AES-CTR decrypt, 0600 state reuse, loopback listener with header redaction, correlator | `oob.py` | `test_oob.py` (8) |
+| 3 Confirmers | Existing authz/XSS plus `write_bola`, `sqli_error`, `sqli_time`, `sqli_boolean`, `ssti_arithmetic`, `lfi_file_read`; `MISSING:` ⇒ INCONCLUSIVE; registry | `confirmers.py` | `test_confirmers_ext.py` (17) |
+| 3 Scope adapters | nmap proxychains wrapper or explicit direct override; ffuf `-x` mandatory; Burp/Caido/MCP request validation; sanitised argv + JSONL tool evidence (0600) | `scope_tools.py` | `test_scope_tools.py` (15) |
+| 4 Dashboard | token cookie, CSRF header, Origin check, path-jailed session names, JSON/multipart CSV upload, approve, severity-filtered Morning Report, hive prompt/approval proxy | `dashboard.py`, `dashboard_page.py` | `test_dashboard.py` (6) |
+| CLI wiring | `accounts`, `canary`, `mailbox`, `auth`, `hitl`, `oob`, `confirm`, `scoped-tool`, `dashboard` | `cli.py` | `test_cli_new.py` (5) |
+| MCP wiring | `canary_check`, `auth_run`, `oob_probe`, `verify_candidate`, `scoped_tool_plan` plus the P2-extension tools below (20 total) | `mcp_server.py` | `test_mcp_server.py` |
+
+Design constraints kept: every target request still passes through the gatekeeper;
+OOB infrastructure is the only non-target egress; fail-closed confirmers never turn a
+missing instrument into PASS; the dashboard never returns the hive token to the browser.
+
+Ports: gatekeeper `8081`, UI `8090`, dashboard `8095`, hive `8787`, crAPI `8888`,
+MailHog `8025`.
+
+## Phase 2 extension: real history, scoring, hunt plans (DONE)
+
+Long-horizon features that used to be stubs now have complete implementations.
+Acceptance: `cd reconflow && python3 -m unittest discover -s tests` → **Ran 342, OK**;
+`cd kestrel-skills && .venv/bin/python -m pytest` → **54 passed**.
+
+| Area | Delivered | Key files | Tests |
+|---|---|---|---|
+| TOTP | RFC 6238 base32 secret decode, HOTP/TOTP, constant-time verify with bounded window, `otpauth://` parser (issuer/account/algorithm/digits/period), secret redaction | `totp.py` | `test_totp.py` (7) |
+| OAuth refresh | HTTPS-only (loopback exception), scope-gated token endpoint, body/basic client auth, refresh-token rotation, expiry skew, redacted audit log, atomic vault persist | `oauth.py`, `accounts.py`, `authflow.py` | `test_oauth.py` (10) |
+| CVSS 3.1 | FIRST base + temporal arithmetic in `Decimal`, canonical metric order, severity bands, rejects v4/environmental/missing/invalid vectors | `scoring.py` | `test_scoring.py` (6) |
+| SARIF 2.1.0 | rules by CWE, results, `partialFingerprints`, refuted suppression, stable order, empty-run validity, optional packet evidence verification | `sarif.py` | `test_sarif.py` (10) |
+| Recon import | ffuf JSON (including `[sec,nsec]` durations, duplicates, malformed rows) and nmap XML (DTD rejected, web ports only, TLS/tunnel metadata), scope filter, ranking merge, `NOT_TESTED` coverage seeds | `recon_import.py` | `test_recon_import.py` (8) |
+| Proxy history | Raw HTTP/HAR/Burp XML (base64 full response) /generic JSON imports, deterministic `ex-<sha256[:12]>` IDs, 0600 append, re-import dedupe, MCP stdio (line + Content-Length) and HTTP (JSON + SSE) clients, cursor pagination, safe tool discovery | `intercept.py`, `mcp_client.py` | `test_intercept.py` (16), `test_mcp_client.py` (5) |
+| Chain planning | 18 chain templates (IDOR→ATO, BFLA, OAuth redirect, JWT forge, SSRF metadata, host-header reset, secrets, XSS session, SQLi, GraphQL IDOR, mass assignment, upload, traversal, CORS, cache poison, race redeem, takeover); score = impact × reachability ÷ cost with risk penalty; read-only probe, kill criteria, evidence roles | `chains.py` | `test_chains.py` (9) |
+| CLI | `import-recon`, `intercept tools / pull / import`, `report sarif / cvss`, `totp`, `auth-refresh`, `hunt-plan`; `python -m reconflow.cli` entry point | `cli.py` | full suite |
+| MCP | `hunt_plan`, `report_sarif`, `import_recon`, `intercept_history` (tools, pull, import); shell interpreters rejected | `mcp_server.py` | `test_mcp_server.py` |
+| CI | GitHub Actions: reconflow compile + unittest on 3.11/3.12; kestrel pytest, index rebuild, bundle verify; read-only token | `.github/workflows/ci.yml` | — |
+
+New behavior is fail-closed: an out-of-scope token URL is refused, plaintext HTTP is
+refused except loopback, an MCP tool that is not listed is refused, and a capture with
+zero parseable exchanges raises instead of writing an empty history.

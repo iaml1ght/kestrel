@@ -1,15 +1,21 @@
 """Morning Report & deterministic severity digest engine for kestrel-hunt + hive."""
 from __future__ import annotations
 
+import copy
+import importlib
 import json
 import re
 import subprocess
+import sys
+import threading
+import time
 import urllib.error
 import urllib.request
+from collections import OrderedDict
 from pathlib import Path
 from typing import Any
 
-from .bridge import load_jsonl, verify_exchange_evidence
+from .bridge import iter_jsonl, verify_exchange_evidence
 from .core import ConfigError, load_config, utcnow
 
 SEVERITY_ORDER = ("CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO")
@@ -36,6 +42,69 @@ _LOW_HINTS = re.compile(
     r"\b(open redirect|redirect|information disclosure|version leak|debug|stack trace)\b",
     re.I,
 )
+
+# ------------------------------------------------------------------ caches
+_CACHE_LOCK = threading.Lock()
+_PACKET_CHECK_CACHE: OrderedDict[tuple[str, str, int, int], tuple[bool, str]] = OrderedDict()
+_PACKET_CHECK_MAX = 4096
+
+_DIGEST_CACHE: OrderedDict[tuple[str, str, bool, str], tuple[float, dict[str, Any]]] = OrderedDict()
+_DIGEST_CACHE_MAX = 64
+_FLIGHT_LOCKS_GUARD = threading.Lock()
+_FLIGHT_LOCKS: dict[str, threading.Lock] = {}
+
+_KESTREL_MOD_LOCK = threading.Lock()
+_KESTREL_MOD_CACHE: dict[str, Any] = {}
+
+
+def clear_digest_cache() -> None:
+    """Clear digest and packet-check caches (useful for tests)."""
+    with _CACHE_LOCK:
+        _PACKET_CHECK_CACHE.clear()
+        _DIGEST_CACHE.clear()
+
+
+def _flight_lock(key: str) -> threading.Lock:
+    with _FLIGHT_LOCKS_GUARD:
+        lock = _FLIGHT_LOCKS.get(key)
+        if lock is None:
+            lock = threading.Lock()
+            _FLIGHT_LOCKS[key] = lock
+        return lock
+
+
+def _load_kestrel_packet_module(kestrel_bin: str | Path) -> Any | None:
+    """Resolve and import ``kestrel.packet`` in-process when ``kestrel_bin`` is the repo CLI.
+
+    Running ``kestrel.packet.validate`` in-process avoids spawning a Python
+    subprocess per packet (~59 ms -> ~0.004 ms per packet).
+    """
+    bin_path = Path(kestrel_bin).expanduser().resolve()
+    if not bin_path.is_file():
+        return None
+    cache_key = str(bin_path)
+    with _KESTREL_MOD_LOCK:
+        if cache_key in _KESTREL_MOD_CACHE:
+            return _KESTREL_MOD_CACHE[cache_key]
+        # Only use in-process validator when bin_path sits inside a kestrel package checkout
+        # (i.e. <pkg_root>/bin/kestrel alongside <pkg_root>/kestrel/packet.py).
+        pkg_root = bin_path.parent.parent
+        pkt_py = pkg_root / "kestrel" / "packet.py"
+        if not pkt_py.is_file():
+            _KESTREL_MOD_CACHE[cache_key] = None
+            return None
+        root_str = str(pkg_root)
+        if root_str not in sys.path:
+            sys.path.insert(0, root_str)
+        try:
+            mod = importlib.import_module("kestrel.packet")
+            if callable(getattr(mod, "validate", None)) and callable(getattr(mod, "render", None)):
+                _KESTREL_MOD_CACHE[cache_key] = mod
+                return mod
+        except Exception:
+            pass
+        _KESTREL_MOD_CACHE[cache_key] = None
+        return None
 
 
 def classify_severity(packet: dict[str, Any]) -> tuple[str, str]:
@@ -69,20 +138,58 @@ def classify_severity(packet: dict[str, Any]) -> tuple[str, str]:
     return "INFO", "no high-impact rubric signal matched; review impact fields"
 
 
-def _run_kestrel_packet_check(kestrel_bin: str | Path, packet_path: Path) -> tuple[bool, str]:
+def _run_kestrel_packet_check(
+    kestrel_bin: str | Path,
+    packet_path: Path,
+    *,
+    packet_data: dict[str, Any] | None = None,
+) -> tuple[bool, str]:
+    bin_path = Path(kestrel_bin).expanduser()
+    if not bin_path.is_file():
+        return False, f"kestrel binary not found: {kestrel_bin}"
     try:
-        proc = subprocess.run(
-            [str(kestrel_bin), "packet", "check", str(packet_path)],
-            capture_output=True,
-            text=True,
-            timeout=20,
-            check=False,
-        )
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        return False, f"kestrel check error: {exc}"
-    out = (proc.stdout or proc.stderr or "").strip()
-    first_line = out.splitlines()[0] if out else f"exit={proc.returncode}"
-    return proc.returncode == 0, first_line
+        st = packet_path.stat()
+        cache_key = (str(bin_path.resolve()), str(packet_path.resolve()), st.st_mtime_ns, st.st_size)
+    except OSError as exc:
+        return False, f"packet unreadable: {exc}"
+
+    with _CACHE_LOCK:
+        cached = _PACKET_CHECK_CACHE.get(cache_key)
+        if cached is not None:
+            _PACKET_CHECK_CACHE.move_to_end(cache_key)
+            return cached
+
+    mod = _load_kestrel_packet_module(bin_path)
+    if mod is not None:
+        try:
+            data = packet_data if packet_data is not None else json.loads(packet_path.read_text(encoding="utf-8"))
+            validation = mod.validate(data)
+            rendered = str(mod.render(validation, data) or "").strip()
+            first_line = rendered.splitlines()[0] if rendered else ("PASS" if validation.ok else "FAIL")
+            result = (bool(validation.ok), first_line)
+        except Exception as exc:
+            result = (False, f"kestrel validate error: {exc}")
+    else:
+        try:
+            proc = subprocess.run(
+                [str(bin_path), "packet", "check", str(packet_path)],
+                capture_output=True,
+                text=True,
+                timeout=20,
+                check=False,
+            )
+            out = (proc.stdout or proc.stderr or "").strip()
+            first_line = out.splitlines()[0] if out else f"exit={proc.returncode}"
+            result = (proc.returncode == 0, first_line)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            result = (False, f"kestrel check error: {exc}")
+
+    with _CACHE_LOCK:
+        _PACKET_CHECK_CACHE[cache_key] = result
+        _PACKET_CHECK_CACHE.move_to_end(cache_key)
+        while len(_PACKET_CHECK_CACHE) > _PACKET_CHECK_MAX:
+            _PACKET_CHECK_CACHE.popitem(last=False)
+    return result
 
 
 def _fetch_hive_summary(hive_url: str, hive_token: str = "") -> dict[str, Any]:
@@ -129,21 +236,29 @@ def _fetch_hive_summary(hive_url: str, hive_token: str = "") -> dict[str, Any]:
     }
 
 
-def _scan_exchanges(exchange_log: Path) -> dict[str, Any]:
+def _scan_exchanges_and_index(
+    exchange_log: Path,
+    needed_ids: set[str],
+) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    """Stream exchanges.jsonl ONCE: compute summary stats and index only needed IDs."""
+    empty_stats = {
+        "total": 0,
+        "unique_hosts": 0,
+        "status_counts": {},
+        "blocked_signals": {"http_401": 0, "http_403": 0, "http_429": 0, "http_451_oos": 0},
+    }
     if not exchange_log.is_file():
-        return {
-            "total": 0,
-            "unique_hosts": 0,
-            "status_counts": {},
-            "blocked_signals": {"http_401": 0, "http_403": 0, "http_429": 0, "http_451_oos": 0},
-        }
-    rows = load_jsonl(exchange_log)
+        return empty_stats, {}
+    total = 0
     hosts: set[str] = set()
     status_counts: dict[str, int] = {}
     blocked = {"http_401": 0, "http_403": 0, "http_429": 0, "http_451_oos": 0}
-    for row in rows:
-        if row.get("host"):
-            hosts.add(str(row["host"]))
+    indexed: dict[str, dict[str, Any]] = {}
+    for row in iter_jsonl(exchange_log):
+        total += 1
+        host = row.get("host")
+        if host:
+            hosts.add(str(host))
         status = row.get("status")
         if status is not None:
             key = str(status)
@@ -156,12 +271,22 @@ def _scan_exchanges(exchange_log: Path) -> dict[str, Any]:
                 blocked["http_429"] += 1
             elif status == 451:
                 blocked["http_451_oos"] += 1
-    return {
-        "total": len(rows),
+        if needed_ids:
+            rid = str(row.get("id") or "")
+            if rid and rid in needed_ids:
+                indexed[rid] = row
+    stats = {
+        "total": total,
         "unique_hosts": len(hosts),
         "status_counts": status_counts,
         "blocked_signals": blocked,
     }
+    return stats, indexed
+
+
+def _scan_exchanges(exchange_log: Path) -> dict[str, Any]:
+    stats, _ = _scan_exchanges_and_index(exchange_log, set())
+    return stats
 
 
 def _scan_latest_recon(recon_dir: Path) -> dict[str, Any]:
@@ -172,14 +297,7 @@ def _scan_latest_recon(recon_dir: Path) -> dict[str, Any]:
         return {"report": "", "assets": 0, "urls": 0, "new_assets": 0, "changed_assets": 0, "signals": 0}
     latest = reports[0]
     counts = {"report": latest.name, "assets": 0, "urls": 0, "new_assets": 0, "changed_assets": 0, "signals": 0}
-    for line in latest.read_text(encoding="utf-8", errors="replace").splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            row = json.loads(line)
-        except json.JSONDecodeError:
-            continue
+    for row in iter_jsonl(latest):
         kind = str(row.get("kind") or row.get("type") or "").lower()
         if kind == "asset":
             counts["assets"] += 1
@@ -194,18 +312,47 @@ def _scan_latest_recon(recon_dir: Path) -> dict[str, Any]:
     return counts
 
 
-def build_morning_digest(
-    session_dir: str | Path,
-    *,
-    kestrel_bin: str | Path | None = None,
-    hive_url: str | None = None,
-    hive_token: str = "",
-) -> dict[str, Any]:
-    """Build a fail-closed Morning Report digest for a target engagement directory."""
-    root = Path(session_dir).expanduser().resolve()
-    if not root.is_dir():
-        raise ConfigError(f"session directory not found: {root}")
+def _session_fingerprint(root: Path) -> str:
+    """Fast mtime+size fingerprint for digest cache invalidation."""
+    parts: list[str] = []
+    for name in ("scope.toml", "exchanges.jsonl", "coverage.json", "priority-ranking.json"):
+        p = root / name
+        try:
+            st = p.stat()
+            parts.append(f"{name}:{st.st_mtime_ns}:{st.st_size}")
+        except OSError:
+            parts.append(f"{name}:-")
+    packets_dir = root / "packets"
+    if packets_dir.is_dir():
+        try:
+            pkt_parts = []
+            for pfile in sorted(packets_dir.glob("*.json")):
+                try:
+                    st = pfile.stat()
+                    pkt_parts.append(f"{pfile.name}:{st.st_mtime_ns}:{st.st_size}")
+                except OSError:
+                    continue
+            parts.append("pkts:" + ",".join(pkt_parts))
+        except OSError:
+            parts.append("pkts:-")
+    recon_dir = root / "recon-out"
+    if recon_dir.is_dir():
+        try:
+            reports = sorted(recon_dir.glob("report-*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True)
+            if reports:
+                st = reports[0].stat()
+                parts.append(f"recon:{reports[0].name}:{st.st_mtime_ns}:{st.st_size}")
+        except OSError:
+            pass
+    return "|".join(parts)
 
+
+def _compute_static_digest(
+    root: Path,
+    *,
+    kestrel_bin: str | Path | None,
+    strict_kestrel: bool,
+) -> dict[str, Any]:
     # 1. Scope metadata
     scope_info: dict[str, Any] = {"present": False, "program": root.name, "authorized": False, "include": [], "exclude": []}
     scope_path = root / "scope.toml"
@@ -223,17 +370,10 @@ def build_morning_digest(
         except ConfigError as exc:
             scope_info["error"] = str(exc)
 
-    # 2. Exchanges & recon metrics
-    exchange_log = root / "exchanges.jsonl"
-    exchange_stats = _scan_exchanges(exchange_log)
-    recon_stats = _scan_latest_recon(root / "recon-out")
-
-    # 3. Verify every packet fail-closed
-    confirmed: list[dict[str, Any]] = []
-    suspect: list[dict[str, Any]] = []
-    killed_from_packets: list[dict[str, Any]] = []
+    # 2. Pre-read packets once to discover all referenced http_exchange_ids
+    loaded_packets: list[tuple[Path, str, dict[str, Any] | None, str | None]] = []
+    needed_ids: set[str] = set()
     packet_paths_seen: set[str] = set()
-
     packets_dir = root / "packets"
     if packets_dir.is_dir():
         for pfile in sorted(packets_dir.glob("*.json")):
@@ -241,78 +381,108 @@ def build_morning_digest(
             packet_paths_seen.add(rel)
             try:
                 packet = json.loads(pfile.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError) as exc:
-                suspect.append({
-                    "id": pfile.stem,
-                    "title": pfile.name,
-                    "packet": rel,
-                    "verdict": "INVALID_JSON",
-                    "severity": "INFO",
-                    "gap": str(exc),
-                })
+                if not isinstance(packet, dict):
+                    raise ValueError("packet JSON must be an object")
+            except (OSError, ValueError, json.JSONDecodeError) as exc:
+                loaded_packets.append((pfile, rel, None, str(exc)))
                 continue
-
+            loaded_packets.append((pfile, rel, packet, None))
             verdict = str(packet.get("verdict") or "UNKNOWN").upper()
-            severity, sev_reason = classify_severity(packet)
-            asset = packet.get("asset") or {}
-            endpoint = str(asset.get("component") or asset.get("surface") or asset.get("target") or "")
-            impact = packet.get("impact") or {}
+            if verdict not in ("KILLED", "REFUTED", "DISPROVED"):
+                for req in (packet.get("evidence") or {}).get("requests") or []:
+                    if isinstance(req, dict):
+                        ex_id = str(req.get("http_exchange_id") or "").strip()
+                        if ex_id:
+                            needed_ids.add(ex_id)
 
-            if verdict in ("KILLED", "REFUTED", "DISPROVED"):
-                killed_from_packets.append({
-                    "surface": endpoint or pfile.stem,
-                    "status": verdict,
-                    "reason": str(packet.get("kill_reason") or packet.get("title") or "disproved"),
-                    "evidence": rel,
-                })
-                continue
+    # 3. Single-pass streaming scan of exchanges.jsonl (O(E) total, not O(P * E))
+    exchange_log = root / "exchanges.jsonl"
+    exchange_stats, exchange_index = _scan_exchanges_and_index(exchange_log, needed_ids)
+    recon_stats = _scan_latest_recon(root / "recon-out")
 
-            ex_ok, ex_problems = verify_exchange_evidence(
-                packet,
-                exchange_log=exchange_log if exchange_log.is_file() else None,
-            )
+    # 4. Verify every packet fail-closed
+    confirmed: list[dict[str, Any]] = []
+    suspect: list[dict[str, Any]] = []
+    killed_from_packets: list[dict[str, Any]] = []
+    kestrel_gate_skipped = False
+
+    for pfile, rel, packet, load_err in loaded_packets:
+        if packet is None:
+            suspect.append({
+                "id": pfile.stem,
+                "title": pfile.name,
+                "packet": rel,
+                "verdict": "INVALID_JSON",
+                "severity": "INFO",
+                "gap": load_err or "invalid JSON",
+            })
+            continue
+
+        verdict = str(packet.get("verdict") or "UNKNOWN").upper()
+        severity, sev_reason = classify_severity(packet)
+        asset = packet.get("asset") or {}
+        endpoint = str(asset.get("component") or asset.get("surface") or asset.get("target") or "")
+        impact = packet.get("impact") or {}
+
+        if verdict in ("KILLED", "REFUTED", "DISPROVED"):
+            killed_from_packets.append({
+                "surface": endpoint or pfile.stem,
+                "status": verdict,
+                "reason": str(packet.get("kill_reason") or packet.get("title") or "disproved"),
+                "evidence": rel,
+            })
+            continue
+
+        ex_ok, ex_problems = verify_exchange_evidence(
+            packet,
+            exchanges=exchange_index,
+        )
+        if kestrel_bin:
+            pkt_ok, pkt_msg = _run_kestrel_packet_check(kestrel_bin, pfile, packet_data=packet)
+        elif strict_kestrel:
+            pkt_ok = False
+            pkt_msg = "INCONCLUSIVE: kestrel validator not configured (strict_kestrel=True)"
+        else:
             pkt_ok = True
             pkt_msg = "skipped (no kestrel_bin)"
-            if kestrel_bin:
-                pkt_ok, pkt_msg = _run_kestrel_packet_check(kestrel_bin, pfile)
+            kestrel_gate_skipped = True
 
-            record = {
-                "id": str(packet.get("id") or pfile.stem),
-                "title": str(packet.get("title") or pfile.stem),
-                "packet": rel,
-                "endpoint": endpoint,
-                "verdict": verdict,
-                "severity": severity,
-                "severity_reason": sev_reason,
-                "impact_data": str(impact.get("data") or ""),
-                "impact_who": str(impact.get("who") or ""),
-                "exchange_gate_ok": ex_ok,
-                "packet_check_ok": pkt_ok,
-                "packet_check_note": pkt_msg,
-                "gate_problems": ex_problems + ([] if pkt_ok else [pkt_msg]),
-            }
+        record = {
+            "id": str(packet.get("id") or pfile.stem),
+            "title": str(packet.get("title") or pfile.stem),
+            "packet": rel,
+            "endpoint": endpoint,
+            "verdict": verdict,
+            "severity": severity,
+            "severity_reason": sev_reason,
+            "impact_data": str(impact.get("data") or ""),
+            "impact_who": str(impact.get("who") or ""),
+            "exchange_gate_ok": ex_ok,
+            "packet_check_ok": pkt_ok,
+            "packet_check_note": pkt_msg,
+            "gate_problems": ex_problems + ([] if pkt_ok else [pkt_msg]),
+        }
 
-            if verdict == "CONFIRMED" and ex_ok and pkt_ok:
-                confirmed.append(record)
+        if verdict == "CONFIRMED" and ex_ok and pkt_ok:
+            confirmed.append(record)
+        else:
+            if verdict == "CONFIRMED":
+                record["demoted_from_confirmed"] = True
+                record["gap"] = "; ".join(record["gate_problems"]) or "gate check failed"
             else:
-                if verdict == "CONFIRMED":
-                    record["demoted_from_confirmed"] = True
-                    record["gap"] = "; ".join(record["gate_problems"]) or "gate check failed"
-                else:
-                    record["gap"] = str(packet.get("gap") or "; ".join(record["gate_problems"]) or "needs stronger proof")
-                suspect.append(record)
+                record["gap"] = str(packet.get("gap") or "; ".join(record["gate_problems"]) or "needs stronger proof")
+            suspect.append(record)
 
     confirmed.sort(key=lambda r: (_SEVERITY_RANK.get(r["severity"], 99), r["id"]))
     suspect.sort(key=lambda r: (_SEVERITY_RANK.get(r["severity"], 99), r["id"]))
 
-    # 4. Coverage ledger & priority queue
+    # 5. Coverage ledger & priority queue
     hypotheses: list[dict[str, Any]] = []
     blocked: list[dict[str, Any]] = []
     killed: list[dict[str, Any]] = []
     ledger_counts: dict[str, int] = {}
 
     coverage_path = root / "coverage.json"
-    covered_surfaces: set[str] = set()
     if coverage_path.is_file():
         try:
             ledger = json.loads(coverage_path.read_text(encoding="utf-8"))
@@ -324,7 +494,6 @@ def build_morning_digest(
             status = str(entry.get("status") or "UNKNOWN").upper()
             ledger_counts[status] = ledger_counts.get(status, 0) + 1
             surface = str(entry.get("surface") or "")
-            covered_surfaces.add(surface)
             item = {
                 "surface": surface,
                 "status": status,
@@ -349,7 +518,6 @@ def build_morning_digest(
                     "gap": item["reason"],
                 })
 
-    # Merge killed packets not already represented in coverage.json (by evidence path or surface prefix)
     killed_evidence = {k["evidence"] for k in killed if k.get("evidence")}
     killed_surfaces = {k["surface"].split("?", 1)[0].rstrip("/") for k in killed if k.get("surface")}
     for kp in killed_from_packets:
@@ -357,7 +525,6 @@ def build_morning_digest(
         if kp["evidence"] not in killed_evidence and norm_surf not in killed_surfaces:
             killed.append(kp)
 
-    # Pull top ranked queue items if priority-ranking.json exists
     ranking_path = root / "priority-ranking.json"
     ranked_queue: list[dict[str, Any]] = []
     if ranking_path.is_file():
@@ -370,14 +537,11 @@ def build_morning_digest(
         except (OSError, json.JSONDecodeError):
             pass
 
-    # Group confirmed by severity
     confirmed_by_severity: dict[str, list[dict[str, Any]]] = {lvl: [] for lvl in SEVERITY_ORDER}
     for item in confirmed:
         confirmed_by_severity[item["severity"]].append(item)
 
     severity_counts = {lvl: len(confirmed_by_severity[lvl]) for lvl in SEVERITY_ORDER}
-
-    hive_summary = _fetch_hive_summary(hive_url, hive_token=hive_token) if hive_url else None
 
     return {
         "kind": "kestrel.morning_digest/1",
@@ -399,6 +563,7 @@ def build_morning_digest(
             "hypotheses_total": len(hypotheses),
             "blocked_total": len(blocked),
             "killed_total": len(killed),
+            "kestrel_gate_skipped": kestrel_gate_skipped,
         },
         "confirmed": confirmed,
         "confirmed_by_severity": confirmed_by_severity,
@@ -407,8 +572,69 @@ def build_morning_digest(
         "ranked_queue": ranked_queue,
         "blocked": blocked,
         "killed": killed,
-        "hive": hive_summary,
+        "hive": None,
     }
+
+
+def build_morning_digest(
+    session_dir: str | Path,
+    *,
+    kestrel_bin: str | Path | None = None,
+    hive_url: str | None = None,
+    hive_token: str = "",
+    strict_kestrel: bool = False,
+    use_cache: bool = True,
+    cache_ttl: float = 10.0,
+) -> dict[str, Any]:
+    """Build a fail-closed Morning Report digest for a target engagement directory.
+
+    Runs in O(P + E) via single-pass JSONL streaming, uses in-process
+    ``kestrel.packet.validate`` when available, and caches results per session
+    filesystem fingerprint with a single-flight lock.
+    """
+    root = Path(session_dir).expanduser().resolve()
+    if not root.is_dir():
+        raise ConfigError(f"session directory not found: {root}")
+
+    k_str = str(Path(kestrel_bin).expanduser().resolve()) if kestrel_bin else ""
+    fp = _session_fingerprint(root)
+    cache_key = (str(root), k_str, bool(strict_kestrel), fp)
+    base_digest: dict[str, Any] | None = None
+
+    if use_cache and cache_ttl > 0:
+        now = time.monotonic()
+        with _CACHE_LOCK:
+            cached = _DIGEST_CACHE.get(cache_key)
+            if cached is not None and cached[0] > now:
+                _DIGEST_CACHE.move_to_end(cache_key)
+                base_digest = copy.deepcopy(cached[1])
+
+    if base_digest is None:
+        flock = _flight_lock(str(root))
+        with flock:
+            if use_cache and cache_ttl > 0:
+                now = time.monotonic()
+                with _CACHE_LOCK:
+                    cached = _DIGEST_CACHE.get(cache_key)
+                    if cached is not None and cached[0] > now:
+                        _DIGEST_CACHE.move_to_end(cache_key)
+                        base_digest = copy.deepcopy(cached[1])
+            if base_digest is None:
+                computed = _compute_static_digest(
+                    root,
+                    kestrel_bin=kestrel_bin,
+                    strict_kestrel=strict_kestrel,
+                )
+                if use_cache and cache_ttl > 0:
+                    with _CACHE_LOCK:
+                        _DIGEST_CACHE[cache_key] = (time.monotonic() + cache_ttl, computed)
+                        _DIGEST_CACHE.move_to_end(cache_key)
+                        while len(_DIGEST_CACHE) > _DIGEST_CACHE_MAX:
+                            _DIGEST_CACHE.popitem(last=False)
+                base_digest = copy.deepcopy(computed)
+
+    base_digest["hive"] = _fetch_hive_summary(hive_url, hive_token=hive_token) if hive_url else None
+    return base_digest
 
 
 def render_morning_markdown(digest: dict[str, Any]) -> str:
@@ -424,8 +650,8 @@ def render_morning_markdown(digest: dict[str, Any]) -> str:
         f"- Scope authorized: `{digest['scope'].get('authorized')}` (include={len(digest['scope'].get('include', []))}, exclude={len(digest['scope'].get('exclude', []))})",
         "",
         "## 1. Tổng quan ca chạy",
-        f"| Chỉ số | Giá trị |",
-        f"|---|---|",
+        "| Chỉ số | Giá trị |",
+        "|---|---|",
         f"| HTTP exchanges đã ghi (`exchanges.jsonl`) | **{ov['exchanges_logged']}** ({ov['unique_hosts']} hosts) |",
         f"| Bug chắc chắn (`CONFIRMED` qua gate) | **{ov['confirmed_total']}** (C:{sev['CRITICAL']} / H:{sev['HIGH']} / M:{sev['MEDIUM']} / L:{sev['LOW']} / I:{sev['INFO']}) |",
         f"| Bug nghi vấn (`SUSPECT` / chưa đủ gate) | **{ov['suspect_total']}** |",

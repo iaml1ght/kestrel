@@ -166,3 +166,114 @@ you never re-hunt a dead surface.
 - depth: three arms and one replay per candidate, then decide;
 - time: if two hours produce no candidate above `score 60`, report the coverage
   and stop — silence is a result.
+
+## 9. Overnight survival (vault, canary, HITL)
+
+Before a long run, seed both accounts and prove the canary sees a live session:
+
+```bash
+./reconflow/bin/reconflow accounts add --slot primary --email a@lab.test --password-stdin
+./reconflow/bin/reconflow accounts add --slot secondary --email b@lab.test --password-stdin
+./reconflow/bin/reconflow canary --config scope.toml --proxy http://127.0.0.1:8081 \
+  --url primary=https://app.lab.test/account --url secondary=https://app.lab.test/account \
+  --alive-marker "Sign out" --event-log canary.jsonl
+```
+
+Run `canary` on a timer. Exit 1 means at least one session is `EXPIRED`, `DENIED` or
+`ERROR`: re-login before spending more requests. `auth --action ensure` logs in only
+when needed and writes the new cookies to the 0600 vault.
+
+When a CAPTCHA appears, the runner exits with a `hitl_id`; it does not guess:
+
+```bash
+./reconflow/bin/reconflow hitl list
+./reconflow/bin/reconflow hitl approve --id <id> --answer <captcha>
+./reconflow/bin/reconflow auth --config scope.toml --profile auth.json \
+  --base-url https://app.lab.test --action resume --request-id <id> --answer <captcha>
+```
+
+IMAP is read-only (`BODY.PEEK[]`, `readonly=True`) and links are filtered to the
+expected host. Offline rehearsals use `--file-dir inbox` with `.eml` files.
+
+## 10. OOB and low-level confirmation
+
+```bash
+# Lab: local listener (no external egress except the target callback)
+./reconflow/bin/reconflow oob serve --host 127.0.0.1 --port 9099 --log oob.jsonl
+
+# Real target: registration writes a 0600 state file, then poll reuses the
+# same key/correlation id/token until the callback or timeout
+./reconflow/bin/reconflow oob register --server https://oast.pro
+./reconflow/bin/reconflow oob poll --timeout 120 --json
+# Release the Interactsh id when the engagement is over
+./reconflow/bin/reconflow oob poll --deregister --timeout 1
+
+# Deterministic arms -> verdict; write arms.json from the recorded exchanges
+./reconflow/bin/reconflow confirm --input arms.json
+```
+
+`PASS` requires the exact oracle (same marker bytes, elapsed threshold, arithmetic
+result, or file signature). If the instrument is absent, the result is
+`INCONCLUSIVE`; do not upgrade it by hand. BOLA `write_bola` needs owner-before,
+attacker-write, owner-after and a negative control. SQLi time-based needs a stable
+baseline and a control arm; a single slow response is not evidence.
+
+## 11. Unified dashboard
+
+```bash
+export RECONFLOW_DASHBOARD_TOKEN="$(openssl rand -hex 24)"
+./reconflow/bin/reconflow dashboard --sessions-root targets --port 8095 \
+  --require-token --hive-url http://127.0.0.1:8787
+```
+
+Workflow: upload a program CSV (draft is always `authorized=false`) -> review the
+parsed include/exclude warnings -> Approve -> read the Morning Report filtered
+CRITICAL→INFO -> answer hive approvals and dispatch a prompt from the same page. The
+dashboard binds localhost only; the hive token is held server-side and is never sent
+to the browser.
+## 12. Real history, recon import, hunt plans
+
+Use this when the queue feels random or when the proxy already holds the traffic you
+need. Import is offline; only `intercept pull` talks to the MCP server.
+
+```bash
+# 1. What history tools does this server expose? (read-only)
+./reconflow/bin/reconflow intercept tools --command npx -y burp-mcp-server
+
+# 2. Pull with an explicit tool; cursors are followed, re-pulls dedupe by ex-<hash>
+./reconflow/bin/reconflow intercept pull --session targets/acme \
+  --command npx -y burp-mcp-server --tool get_proxy_history --max-pages 20
+
+# 3. Or import a capture from any proxy
+./reconflow/bin/reconflow intercept import --session targets/acme --input capture.har
+
+# 4. Merge ffuf/nmap results (scope-checked, coverage seeds, ranking merge)
+./reconflow/bin/reconflow import-recon --session targets/acme \
+  --config targets/acme/scope.toml --ffuf ffuf.json --nmap nmap.xml
+
+# 5. Rank chains, not endpoints
+./reconflow/bin/reconflow hunt-plan --session targets/acme \
+  --config targets/acme/scope.toml --top 12
+```
+
+Read `hunt-plan.md` as a queue of hypotheses: each row names the cheapest read-only
+probe, the evidence roles needed (owner/attacker/control or before/after), and the kill
+criterion. A hypothesis is not a finding. Confirm it through the normal row workflow
+(section 4) and the two gates (section 5).
+
+`intercept pull` executes the MCP command you supply, with your privileges. Prefer a
+pinned binary or a reviewed `npx` package; the client refuses shell interpreters
+(`sh`, `bash`, `zsh`, `cmd`, `powershell`) and requires exactly one of `--command`
+or `--url`. Plaintext HTTP is allowed only for loopback.
+
+Report and survive:
+
+```bash
+./reconflow/bin/reconflow report sarif --session targets/acme --verify
+./reconflow/bin/reconflow report cvss CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H
+./reconflow/bin/reconflow totp --otpauth "otpauth://totp/Acme:alice?secret=..."
+./reconflow/bin/reconflow auth-refresh --config targets/acme/scope.toml --all
+```
+
+SARIF `--verify` drops any packet whose `http_exchange_id`, excerpt or SHA-256 does
+not match `exchanges.jsonl`; it records a notification instead of exporting a claim.

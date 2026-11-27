@@ -66,21 +66,33 @@ def _route_skill(query: str, kestrel_bin: str | None = None) -> str:
     return "hunt-spa-api"
 
 
-def load_jsonl(path: Path) -> list[dict[str, Any]]:
-    rows: list[dict[str, Any]] = []
+def route_skill(query: str, kestrel_bin: str | None = None) -> str:
+    """Public wrapper: deterministic skill routing for a surface or finding."""
+    return _route_skill(query, kestrel_bin=kestrel_bin)
+
+
+def iter_jsonl(path: Path):
+    """Stream JSON objects line-by-line without loading the entire file into RAM."""
     if not path.is_file():
-        return rows
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            obj = json.loads(line)
-            if isinstance(obj, dict):
-                rows.append(obj)
-        except json.JSONDecodeError:
-            continue
-    return rows
+        return
+    try:
+        with path.open("r", encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                stripped = line.strip()
+                if not stripped:
+                    continue
+                try:
+                    obj = json.loads(stripped)
+                except json.JSONDecodeError:
+                    continue
+                if isinstance(obj, dict):
+                    yield obj
+    except OSError:
+        return
+
+
+def load_jsonl(path: Path) -> list[dict[str, Any]]:
+    return list(iter_jsonl(path))
 
 
 def recon_to_kestrel(
@@ -175,6 +187,7 @@ def verify_exchange_evidence(
     *,
     store: ExchangeStore | None = None,
     exchange_log: Path | None = None,
+    exchanges: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[bool, list[str]]:
     """Verify every request in packet.evidence.requests against recorded proxy exchanges.
 
@@ -183,27 +196,42 @@ def verify_exchange_evidence(
     2) response_excerpt is an exact substring of the recorded response_body
     3) response_sha256 (if present) matches hashlib.sha256(recorded_body)
     """
-    exchanges: dict[str, dict[str, Any]] = {}
-    if exchange_log is not None:
-        for row in load_jsonl(exchange_log):
-            if row.get("id"):
-                exchanges[str(row["id"])] = row
-    if store is not None:
-        for row in store.query(""):
-            exchanges[str(row["id"])] = row
-
     problems: list[str] = []
     requests = (packet_data.get("evidence") or {}).get("requests") or []
     if not requests:
         problems.append("NO_REQUEST_EVIDENCE: packet has no evidence.requests")
         return False, problems
 
+    needed_ids = {
+        str(req.get("http_exchange_id") or "").strip()
+        for req in requests
+        if isinstance(req, dict) and str(req.get("http_exchange_id") or "").strip()
+    }
+
+    index: dict[str, dict[str, Any]]
+    if exchanges is not None:
+        index = exchanges
+    else:
+        index = {}
+        if exchange_log is not None and needed_ids:
+            for row in iter_jsonl(exchange_log):
+                rid = str(row.get("id") or "")
+                if rid and rid in needed_ids:
+                    index[rid] = row
+        if store is not None and needed_ids:
+            for rid in needed_ids:
+                row = store.get(rid)
+                if row is not None:
+                    index[rid] = row
+
     for idx, req in enumerate(requests):
         ex_id = str(req.get("http_exchange_id") or "").strip()
         if not ex_id:
             problems.append(f"MISSING_EXCHANGE_ID: evidence.requests[{idx}] missing http_exchange_id")
             continue
-        recorded = exchanges.get(ex_id)
+        recorded = index.get(ex_id)
+        if recorded is None and store is not None:
+            recorded = store.get(ex_id)
         if recorded is None:
             problems.append(f"UNKNOWN_EXCHANGE_ID: {ex_id} not found in proxy history")
             continue

@@ -17,6 +17,44 @@ from urllib.request import HTTPHandler, HTTPSHandler, HTTPRedirectHandler, Proxy
 from .core import Scope, ScopeError, normalize_host
 
 REDIRECT_CODES = frozenset({301, 302, 303, 307, 308})
+DNS_CACHE_TTL = 30.0
+DNS_CACHE_MAX = 4096
+_ORIG_GETADDRINFO = socket.getaddrinfo
+_DNS_CACHE_LOCK = threading.Lock()
+_DNS_CACHE: dict[tuple[str, int], tuple[float, tuple[str, ...]]] = {}
+
+_SSL_CTX_LOCK = threading.Lock()
+_SSL_CTX_VERIFIED: ssl.SSLContext | None = None
+_SSL_CTX_UNVERIFIED: ssl.SSLContext | None = None
+
+
+def get_ssl_context(verify_tls: bool = True) -> ssl.SSLContext:
+    """Return a cached, thread-safe SSLContext (avoids per-request CA store reload)."""
+    global _SSL_CTX_VERIFIED, _SSL_CTX_UNVERIFIED
+    if verify_tls:
+        ctx = _SSL_CTX_VERIFIED
+        if ctx is not None:
+            return ctx
+        with _SSL_CTX_LOCK:
+            if _SSL_CTX_VERIFIED is None:
+                _SSL_CTX_VERIFIED = ssl.create_default_context()
+            return _SSL_CTX_VERIFIED
+    ctx = _SSL_CTX_UNVERIFIED
+    if ctx is not None:
+        return ctx
+    with _SSL_CTX_LOCK:
+        if _SSL_CTX_UNVERIFIED is None:
+            unverified = ssl.create_default_context()
+            unverified.check_hostname = False
+            unverified.verify_mode = ssl.CERT_NONE
+            _SSL_CTX_UNVERIFIED = unverified
+        return _SSL_CTX_UNVERIFIED
+
+
+def clear_dns_cache() -> None:
+    """Clear cached DNS resolutions (useful for tests or immediate scope reloads)."""
+    with _DNS_CACHE_LOCK:
+        _DNS_CACHE.clear()
 
 
 class _NoRedirect(HTTPRedirectHandler):
@@ -26,8 +64,23 @@ class _NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def _resolve_and_pin(host: str, port: int, scope: Scope) -> str:
-    """Resolve host once, validate every IP against scope, and return the pinned IP."""
+def _resolve_and_pin(host: str, port: int, scope: Scope, *, ttl: float = DNS_CACHE_TTL) -> str:
+    """Resolve host (with short TTL cache), validate every IP against scope, and return the pinned IP."""
+    use_cache = ttl > 0 and socket.getaddrinfo is _ORIG_GETADDRINFO
+    key = (host.lower(), int(port))
+    cached_addrs: tuple[str, ...] | None = None
+    now = time.monotonic()
+    if use_cache:
+        with _DNS_CACHE_LOCK:
+            entry = _DNS_CACHE.get(key)
+            if entry is not None and entry[0] > now:
+                cached_addrs = entry[1]
+
+    if cached_addrs is not None:
+        for addr in cached_addrs:
+            scope.check_ip(addr)
+        return cached_addrs[0]
+
     try:
         infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
     except OSError as exc:
@@ -40,6 +93,15 @@ def _resolve_and_pin(host: str, port: int, scope: Scope) -> str:
         if addr not in seen:
             seen.append(addr)
             scope.check_ip(addr)
+    if use_cache:
+        with _DNS_CACHE_LOCK:
+            if len(_DNS_CACHE) >= DNS_CACHE_MAX:
+                expired = [k for k, (exp, _) in _DNS_CACHE.items() if exp <= now]
+                for k in expired:
+                    _DNS_CACHE.pop(k, None)
+                if len(_DNS_CACHE) >= DNS_CACHE_MAX:
+                    _DNS_CACHE.pop(next(iter(_DNS_CACHE)), None)
+            _DNS_CACHE[key] = (now + ttl, tuple(seen))
     return seen[0]
 
 
@@ -157,21 +219,175 @@ class RateLimiter:
         time.sleep(wait_for)
 
 
-def _decode_body(raw: bytes, headers: dict[str, str]) -> bytes:
+def _decode_body(raw: bytes, headers: dict[str, str], *, max_bytes: int = 262144) -> bytes:
     encoding = headers.get("content-encoding", "").lower()
     if not encoding:
-        return raw
+        return raw[:max_bytes] if max_bytes > 0 and len(raw) > max_bytes else raw
+    cap = max(1, int(max_bytes)) if max_bytes > 0 else 0
     try:
         if "gzip" in encoding:
-            return zlib.decompressobj(16 + zlib.MAX_WBITS).decompress(raw)
+            return zlib.decompressobj(16 + zlib.MAX_WBITS).decompress(raw, cap)
         if "deflate" in encoding:
             try:
-                return zlib.decompressobj().decompress(raw)
+                return zlib.decompressobj().decompress(raw, cap)
             except zlib.error:
-                return zlib.decompressobj(-zlib.MAX_WBITS).decompress(raw)
+                return zlib.decompressobj(-zlib.MAX_WBITS).decompress(raw, cap)
     except zlib.error:
-        return raw
-    return raw
+        return raw[:cap] if cap else raw
+    return raw[:cap] if cap else raw
+
+
+def _safe_headers(headers: dict[str, str] | None, base: dict[str, str]) -> dict[str, str]:
+    """Merge caller headers, rejecting CR/LF injection in names and values."""
+    out = dict(base)
+    for name, value in (headers or {}).items():
+        key = str(name)
+        val = str(value)
+        if not key or any(ch in key for ch in "\r\n:") or any(ch in val for ch in "\r\n"):
+            raise ValueError(f"invalid HTTP header {name!r}")
+        out[key] = val
+    return out
+
+
+def http_request(
+    url: str,
+    scope: Scope,
+    *,
+    limiter: RateLimiter,
+    method: str = "GET",
+    body: bytes | str | None = None,
+    content_type: str = "application/x-www-form-urlencoded",
+    timeout: float = 12.0,
+    max_bytes: int = 262144,
+    user_agent: str = "reconflow/1.0",
+    verify_tls: bool = True,
+    follow_redirects: bool = False,
+    max_redirects: int = 5,
+    headers: dict[str, str] | None = None,
+    proxy: str | None = None,
+    gateway_forward: bool = False,
+) -> Response:
+    """Send one scoped HTTP request (any method) and return the recorded response.
+
+    Redirects are only followed when ``follow_redirects`` is true, and a 303
+    (or any redirect after a non-GET) is replayed as a GET, matching browser
+    semantics. Scope is re-checked on every hop. The body is never logged.
+
+    When ``proxy`` points at a local gatekeeper and ``gateway_forward`` is true,
+    ``https://`` requests are sent to the gatekeeper over local HTTP with
+    ``X-Gatekeeper-Forward`` so the gatekeeper terminates upstream TLS, pins the
+    IP, records ``exchanges.jsonl``, injects identity headers, and runs the WAF
+    circuit breaker (avoiding opaque ``CONNECT`` tunnels).
+    """
+    verb = (method or "GET").upper()
+    if verb not in {"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}:
+        return Response(url=url, error=f"unsupported method {method!r}")
+    if isinstance(body, str):
+        payload: bytes | None = body.encode("utf-8")
+    else:
+        payload = body
+    context = get_ssl_context(verify_tls)
+    base_headers = {
+        "User-Agent": user_agent,
+        "Accept": "text/html,application/xhtml+xml,application/json,*/*",
+        "Accept-Encoding": "gzip, deflate",
+        "Connection": "close",
+    }
+    if payload is not None and verb not in {"GET", "HEAD"}:
+        base_headers["Content-Type"] = content_type
+        base_headers["Content-Length"] = str(len(payload))
+    try:
+        headers_out = _safe_headers(headers, base_headers)
+    except ValueError as exc:
+        return Response(url=url, error=f"headers: {exc}")
+    current = url
+    current_method = verb
+    current_body = payload if verb not in {"GET", "HEAD"} else None
+    started = time.perf_counter()
+
+    for _ in range((max_redirects + 1) if follow_redirects else 1):
+        try:
+            scope.check_url(current)
+            parts = urlsplit(current)
+            host = parts.hostname or ""
+            port = parts.port or (443 if parts.scheme == "https" else 80)
+            pinned_ip = "" if proxy else _resolve_and_pin(host, port, scope)
+        except ScopeError as exc:
+            return Response(url=current, error=f"scope: {exc}")
+        limiter.acquire(host or "-")
+        hop_headers = dict(headers_out)
+        if proxy and gateway_forward and parts.scheme == "https":
+            proxy_base = proxy.rstrip("/")
+            if not proxy_base.startswith(("http://", "https://")):
+                proxy_base = "http://" + proxy_base
+            hop_headers["X-Gatekeeper-Forward"] = current
+            opener = build_opener(_NoRedirect(), ProxyHandler({}))
+            request = Request(
+                f"{proxy_base}/_gatekeeper/forward",
+                data=current_body,
+                headers=hop_headers,
+                method=current_method,
+            )
+        elif proxy:
+            opener = build_opener(
+                _NoRedirect(),
+                ProxyHandler({"http": proxy, "https": proxy}),
+                HTTPSHandler(context=context),
+            )
+            request = Request(current, data=current_body, headers=hop_headers, method=current_method)
+        else:
+            opener = build_opener(
+                _NoRedirect(),
+                _PinnedHTTPHandler(pinned_ip),
+                _PinnedHTTPSHandler(pinned_ip, context=context),
+            )
+            request = Request(current, data=current_body, headers=hop_headers, method=current_method)
+        try:
+            with opener.open(request, timeout=timeout) as handle:
+                status = int(handle.status)
+                resp_headers = {k.lower(): v for k, v in handle.headers.items()}
+                raw = handle.read(max_bytes)
+                return Response(
+                    url=current,
+                    status=status,
+                    headers=resp_headers,
+                    body=_decode_body(raw, resp_headers, max_bytes=max_bytes),
+                    elapsed=time.perf_counter() - started,
+                )
+        except HTTPError as exc:
+            status = int(exc.code)
+            resp_headers = {k.lower(): v for k, v in (exc.headers or {}).items()}
+            try:
+                raw = exc.read(max_bytes)
+            except OSError:
+                raw = b""
+            finally:
+                exc.close()
+            location = resp_headers.get("location")
+            if follow_redirects and status in REDIRECT_CODES and location:
+                current = urljoin(current, location)
+                if status == 303 or current_method not in {"GET", "HEAD"}:
+                    current_method = "GET"
+                    current_body = None
+                    headers_out.pop("Content-Type", None)
+                    headers_out.pop("Content-Length", None)
+                continue
+            return Response(
+                url=current,
+                status=status,
+                headers=resp_headers,
+                body=_decode_body(raw, resp_headers, max_bytes=max_bytes),
+                elapsed=time.perf_counter() - started,
+            )
+        except (URLError, socket.timeout, TimeoutError, ssl.SSLError, ConnectionError,
+                http.client.HTTPException, OSError) as exc:
+            return Response(
+                url=current,
+                error=f"{type(exc).__name__}: {exc}",
+                elapsed=time.perf_counter() - started,
+            )
+
+    return Response(url=current, error="too many redirects")
 
 
 def fetch(
@@ -186,89 +402,24 @@ def fetch(
     max_redirects: int = 5,
     headers: dict[str, str] | None = None,
     proxy: str | None = None,
+    gateway_forward: bool = False,
 ) -> Response:
     """GET a URL, re-validating scope on every redirect hop."""
-    context = ssl.create_default_context()
-    if not verify_tls:
-        context.check_hostname = False
-        context.verify_mode = ssl.CERT_NONE
-    headers_out = {
-        "User-Agent": user_agent,
-        "Accept": "text/html,application/xhtml+xml,application/json,*/*",
-        "Accept-Encoding": "gzip, deflate",
-        "Connection": "close",
-    }
-    if headers:
-        for name, value in headers.items():
-            headers_out[str(name)] = str(value)
-    current = url
-    started = time.perf_counter()
-
-    for _ in range(max_redirects + 1):
-        try:
-            scope.check_url(current)
-            parts = urlsplit(current)
-            host = parts.hostname or ""
-            port = parts.port or (443 if parts.scheme == "https" else 80)
-            pinned_ip = "" if proxy else _resolve_and_pin(host, port, scope)
-        except ScopeError as exc:
-            return Response(url=current, error=f"scope: {exc}")
-        limiter.acquire(host or "-")
-        if proxy:
-            opener = build_opener(
-                _NoRedirect(),
-                ProxyHandler({"http": proxy, "https": proxy}),
-                HTTPSHandler(context=context),
-            )
-        else:
-            opener = build_opener(
-                _NoRedirect(),
-                _PinnedHTTPHandler(pinned_ip),
-                _PinnedHTTPSHandler(pinned_ip, context=context),
-            )
-        request = Request(current, headers=headers_out, method="GET")
-        try:
-            with opener.open(request, timeout=timeout) as handle:
-                status = int(handle.status)
-                headers = {k.lower(): v for k, v in handle.headers.items()}
-                raw = handle.read(max_bytes)
-                return Response(
-                    url=current,
-                    status=status,
-                    headers=headers,
-                    body=_decode_body(raw, headers),
-                    elapsed=time.perf_counter() - started,
-                )
-        except HTTPError as exc:
-            status = int(exc.code)
-            headers = {k.lower(): v for k, v in (exc.headers or {}).items()}
-            try:
-                raw = exc.read(max_bytes)
-            except OSError:
-                raw = b""
-            finally:
-                exc.close()
-            location = headers.get("location")
-            if status in REDIRECT_CODES and location:
-                current = urljoin(current, location)
-                continue
-            return Response(
-                url=current,
-                status=status,
-                headers=headers,
-                body=_decode_body(raw, headers),
-                elapsed=time.perf_counter() - started,
-            )
-        except (URLError, socket.timeout, TimeoutError, ssl.SSLError, ConnectionError,
-                http.client.HTTPException, OSError) as exc:
-            return Response(
-                url=current,
-                error=f"{type(exc).__name__}: {exc}",
-                elapsed=time.perf_counter() - started,
-            )
-
-    return Response(url=current, error="too many redirects")
-
+    return http_request(
+        url,
+        scope,
+        limiter=limiter,
+        method="GET",
+        timeout=timeout,
+        max_bytes=max_bytes,
+        user_agent=user_agent,
+        verify_tls=verify_tls,
+        follow_redirects=True,
+        max_redirects=max_redirects,
+        headers=headers,
+        proxy=proxy,
+        gateway_forward=gateway_forward,
+    )
 
 def _resolve_one(host: str) -> list[str]:
     try:

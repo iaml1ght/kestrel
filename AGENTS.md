@@ -18,7 +18,7 @@ Toolchain săn bug có bằng chứng: scope gate → proxy ghi log → recon �
 
 ```bash
 # test (bắt buộc xanh trước khi nói xong)
-cd reconflow && python3 -m unittest discover -s tests      # 129 OK
+cd reconflow && python3 -m unittest discover -s tests      # 342 OK
 cd kestrel-skills && .venv/bin/python -m pytest            # 54 passed  (python3 -m pytest KHÔNG có)
 
 # engagement mẫu: targets/crapi
@@ -29,13 +29,13 @@ cd targets/crapi
   --ledger coverage.json --kestrel-bin ../../kestrel-skills/bin/kestrel --port 8090
 ```
 
-Ports đang dùng: gatekeeper `8081`, UI `8090`, crAPI web `8888`, MailHog `8025`.
+Ports đang dùng: gatekeeper `8081`, UI `8090`, dashboard `8095`, hive `8787`, crAPI web `8888`, MailHog `8025`.
 
 ## Bản đồ
 
 | Path | Là gì |
 |---|---|
-| `reconflow/reconflow/` | scope, gatekeeper, pipeline 8 stage, bridge, confirmers, xss, ui |
+| `reconflow/reconflow/` | scope, gatekeeper, pipeline 8 stage, bridge, confirmers, xss, ui, waf, accounts, mailbox, authflow, oob, scope_tools, dashboard |
 | `kestrel-skills/` | 151 skill + CLI `bin/kestrel` (packet/ledger/bench/route) |
 | `lab/` | trap app + bench 10 packet để tự đo cổng |
 | `targets/<program>/` | một engagement: scope, exchanges, packets, coverage |
@@ -48,3 +48,12 @@ Ports đang dùng: gatekeeper `8081`, UI `8090`, crAPI web `8888`, MailHog `8025
 - Sửa code trong `reconflow/` phải chạy lại bộ test; test dùng `.venv/bin/python` của `kestrel-skills`
   chỉ cho pytest, còn reconflow dùng `python3` hệ thống.
 - Tiến trình cũ giữ port: `ss -lntp | grep 809` trước khi báo "đã chạy".
+
+## Vault, HITL và dashboard
+
+- Account vault mặc định `~/.kestrel/accounts.json` (0600). Không in password/token ra stdout;
+  `accounts list` chỉ trả bản redacted.
+- CAPTCHA không tự giải: `hitl list` → `hitl approve --answer ...` → `auth --action resume`.
+- OOB hợp lệ khi có Interactsh hoặc `oob serve`; không có listener ⇒ `INCONCLUSIVE`.
+- Dashboard chỉ bind `127.0.0.1`, cần `RECONFLOW_DASHBOARD_TOKEN`; không đưa hive token ra browser.
+- `scoped-tool` không tự chạy nếu thiếu `--run`; nmap direct scan phải có `--allow-direct` có chủ đích.

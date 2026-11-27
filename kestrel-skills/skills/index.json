@@ -5,7 +5,7 @@
     {
       "name": "api-spec-testing",
       "category": "api",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/api/api-spec-testing/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/api/api-spec-testing/SKILL.md",
       "description": "Spec-driven API pentesting \u2014 systematically exercise every endpoint from an ingested OpenAPI/Swagger/Postman inventory for authz, injection, and business-logic flaws Also covers: openapi, swagger, api testing. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "api spec testing",
@@ -21,7 +21,7 @@
     {
       "name": "hunt-shadow-api",
       "category": "api",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/api/hunt-shadow-api/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/api/hunt-shadow-api/SKILL.md",
       "description": "Hunt shadow / zombie / undocumented API surface (OWASP API9 Improper Inventory Management) \u2014 enumerate the full API version history (v1/v2/beta/legacy paths, header- and subdomain-based versioning), pull and diff every reachable OpenAPI/Swagger spec (including ones only findable via the Wayback Machine), and behaviorally diff old vs. current versions for auth/rate-limit/validation regressions rather than just response-shape differences. Distinct from hunt-api-misconfig, which owns exploitation once you have a spec or endpoint (mass assignment, JWT, OData, Swagger-chain attacks); distinct from hunt-subdomain, which owns host-level discovery. This skill owns the version-inventory and behavioral-diff workflow itself. Use when the target has versioned API paths, multiple specs, a changelog referencing deprecated endpoints, or a mobile app whose hardcoded backend calls look older than the current web app's. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains.\u2026",
       "triggers": [
         "hunt-shadow-api",
@@ -38,7 +38,7 @@
     {
       "name": "hunt-spa-api",
       "category": "api",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/api/hunt-spa-api/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/api/hunt-spa-api/SKILL.md",
       "description": "Discover a single-page-app's hidden backend API from its public JS bundle, then test that API for broken access control / missing authentication. One of the highest-yield web plays in modern recon \u2014 SPAs ship their entire backend route map to the browser, and the API behind them is frequently missing the auth middleware the login page implies. Built from an authorized engagement where this play found an unauthenticated financial API that an ASM scan reporting hundreds of \"Criticals\" completely missed. Use whenever a target serves a JS-heavy SPA (React/Vue/Angular/Next), an \"app\"/\"console\"/\"dashboard\"/\"portal\" subdomain, or any `*api*` host shows up in recon. Leaked build artifacts (source maps / .env / .git / asset-manifest) are owned by hunt-source-leak; API version-inventory and behavioral diffing by hunt-shadow-api; this skill owns mapping a live SPA's backend routes from its JS bundle and testing them for broken access control / missing auth. Tradecraft detail: payload tables,\u2026",
       "triggers": [
         "hunt-spa-api",
@@ -55,7 +55,7 @@
     {
       "name": "aws",
       "category": "cloud",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/cloud/aws/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/cloud/aws/SKILL.md",
       "description": "AWS cloud security testing covering IAM misconfigurations, S3 exposure, metadata abuse, and privilege escalation paths Also covers: iam, s3, sts, cognito, cloud. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "iam",
@@ -72,7 +72,7 @@
     {
       "name": "azure",
       "category": "cloud",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/cloud/azure/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/cloud/azure/SKILL.md",
       "description": "Microsoft Azure and Entra security testing covering RBAC, Privileged Identity Management, Conditional Access, service principals, managed identities, Storage SAS, Key Vault, workload escalation, and cross-plane privilege paths Also covers: entra, azure ad, pim, service principal. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "entra",
@@ -88,7 +88,7 @@
     {
       "name": "cloud-iam-deep",
       "category": "cloud",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/cloud/cloud-iam-deep/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/cloud/cloud-iam-deep/SKILL.md",
       "description": "Cloud IAM red-team attack chain across AWS, Azure, GCP \u2014 focused on EXTERNAL exploitation paths and post-credential-discovery privilege analysis. Covers IAM enumeration (aws iam, az role, gcloud iam), STS/AssumeRole chaining, Azure Managed Identity abuse (via SSRF/leak), GCP service account JSON abuse, IMDSv1/v2 attacks via SSRF, K8s ServiceAccount token privilege analysis once held (token discovery / cluster exposure is owned by hunt-k8s), role-trust-policy confused-deputy, cross-account assume-role enumeration, IAM privilege escalation patterns (24+ AWS, 8+ Azure, 6+ GCP), and AWS Cognito Identity Pool unauthenticated-role attack chain (GetId \u2192 GetCredentialsForIdentity \u2192 IAM role abuse). Built for the case where recon yields a credential (key, JSON, token) and you need to know what it grants and how to escalate. Use when an AWS key / Azure secret / GCP service account JSON / K8s SA token surfaces from a code repo, JS bundle, APK, breach corpus, or SSRF chain. Tradecraft detail:\u2026",
       "triggers": [
         "cloud-iam-deep",
@@ -101,7 +101,7 @@
     {
       "name": "gcp",
       "category": "cloud",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/cloud/gcp/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/cloud/gcp/SKILL.md",
       "description": "GCP cloud security testing covering IAM misconfigurations, public storage buckets, metadata abuse, and service account privilege escalation Also covers: google cloud, service account, workload identity. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "google cloud",
@@ -116,7 +116,7 @@
     {
       "name": "hunt-cloud-misconfig",
       "category": "cloud",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/cloud/hunt-cloud-misconfig/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/cloud/hunt-cloud-misconfig/SKILL.md",
       "description": "Hunt cloud / infrastructure misconfigurations. AWS: public S3 buckets (s3:GetObject anonymous), permissive bucket policies (PutObjectAcl public-write), exposed CloudFront origin, public Lambda function URL, public RDS snapshot, IAM credentials in JS bundles, AWS metadata accessible via SSRF. GCP: public GCS buckets, exposed Cloud Run services, leaked service account JSON. Azure: public blob containers, exposed Function App. (Kubernetes/Docker exposure is owned by hunt-k8s; CI/CD pipeline attacks by hunt-cicd; post-credential IAM escalation by cloud-iam-deep.) Detection: targeted dorking, certificate transparency, JS bundle secret extraction, port scan for known service ports. Validate: actual data read / write / RCE. Use when hunting cloud-native storage and compute misconfig (S3/GCS/Blob, IMDS-via-SSRF, serverless, public managed services). Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay,\u2026",
       "triggers": [
         "hunt-cloud-misconfig",
@@ -130,7 +130,7 @@
     {
       "name": "hunt-k8s",
       "category": "cloud",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/cloud/hunt-k8s/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/cloud/hunt-k8s/SKILL.md",
       "description": "Hunt Kubernetes & Docker \u2014 API anonymous access, kubelet 10250 exec (SPDY/WebSocket, NOT plain POST) and the simpler /run primitive, etcd 2379 unauth, dashboard skip-login, RBAC misconfig, secret/SA-token abuse, docker.sock host escape, runc/container-escape (Leaky Vessels CVE-2024-21626), API-server-mediated nodes/proxy RCE, EphemeralContainers node-shell, bound/projected SA-token audience+expiry abuse, admission-controller bypass, Helm/Tiller remnants. Use when target runs containerized infra, exposes K8s ports (6443/10250/10255/2379/8443), or cloud metadata reveals K8s service accounts. Gate-first twin: cloud/kubernetes. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-k8s",
@@ -147,7 +147,7 @@
     {
       "name": "kubernetes",
       "category": "cloud",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/cloud/kubernetes/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/cloud/kubernetes/SKILL.md",
       "description": "Kubernetes cluster security testing - RBAC, API exposure, container escapes, network policies, secrets, and supply chain Also covers: k8s, service account token, rbac, cluster. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "k8s",
@@ -163,7 +163,7 @@
     {
       "name": "source-aware-sast",
       "category": "code-audit",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/code-audit/source-aware-sast/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/code-audit/source-aware-sast/SKILL.md",
       "description": "Practical source-aware SAST and AST playbook for opengrep, ast-grep, gitleaks, and trivy fs Also covers: sast, static analysis, opengrep, semgrep. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "source aware sast",
@@ -180,7 +180,7 @@
     {
       "name": "chain-building",
       "category": "core",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/core/chain-building/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/core/chain-building/SKILL.md",
       "description": "Turn disconnected observations into ranked, falsifiable attack paths. Covers the boundary to sink to asset model, scoring by (impact x likelihood) / cost, writing kill criteria before the probe, and chain templates for web, API, Android and Electron. Use when you have a pile of notes and no plan, when a scan produced many signals, when choosing between two candidate bugs, or when the user asks \"what should I try next\" or \"how do I make this critical\".",
       "triggers": [
         "- what next - prioritize - attack chain - exploit chain - escalate - impact - triage findings - plan"
@@ -196,7 +196,7 @@
     {
       "name": "counterevidence",
       "category": "core",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/core/counterevidence/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/core/counterevidence/SKILL.md",
       "description": "Closure discipline for security findings \u2014 what counts as proof of safety, what does not, and how to record an unresolved candidate instead of silently dropping it Also covers: false positive, kill the finding, devil advocate. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "false positive",
@@ -211,7 +211,7 @@
     {
       "name": "evidence-hygiene",
       "category": "core",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/core/evidence-hygiene/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/core/evidence-hygiene/SKILL.md",
       "description": "Evidence-capture and PoC-redaction discipline for bug-bounty submissions: cookie redaction protocol (which fields to mask, Preview annotation / Burp panel hiding / DevTools workflow), PII black-bar discipline (what to mask in other-user data \u2014 names, emails, phones, faces \u2014 vs what is safe to leave \u2014 usernames, trace IDs, request bodies), HAR file sanitization (jq filters for Cookie/Set-Cookie/Authorization headers), Burp Repeater/Intruder screenshot hygiene (hide request body, show only Results table for rate-limit attacks), Chrome DevTools Console PoC patterns (credentials include so cookies are not echoed, labeled console.log), screenshot capture order, filename conventions, post-submission rotation hygiene. Use BEFORE any PoC screenshot, BEFORE attaching a HAR, or whenever preparing evidence with session cookies or other-user PII. Pairs with bugcrowd-reporting and report-writing. Gate-first twin: core/proof-discipline. Tradecraft detail: payload tables, bypass patterns,\u2026",
       "triggers": [
         "evidence-hygiene",
@@ -228,7 +228,7 @@
     {
       "name": "hunt",
       "category": "core",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/core/hunt/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/core/hunt/SKILL.md",
       "description": "Run the whole hunting loop end to end (W0 brief to W5 report) with the merged toolchain. Use when the user says hunt, run the loop, start hunting this target, continue yesterday's hunt, or hands over a program scope and expects work to begin. Coordinates reconflow (recon, gatekeeper, bridge) with kestrel (playbooks, confirmers, packet gate, ledger) instead of re-deriving either half.",
       "triggers": [
         "- hunt - run the loop - start hunting - continue the hunt - full run - merged workflow - reconflow - weekly delta"
@@ -243,7 +243,7 @@
     {
       "name": "hunt-brief",
       "category": "core",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/core/hunt-brief/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/core/hunt-brief/SKILL.md",
       "description": "Start here for any security engagement. Establish authorization, write the scope file, define what \"done\" means, and set stop conditions before a single probe runs. Use when starting a new target, resuming after a break, or when the user says hunt, pentest, test this, audit, or hands over a bug bounty program URL. Also use when scope exists only in prose, in a chat message, or nowhere at all.",
       "triggers": [
         "- new target - start hunting - engagement - in scope - rules of engagement - authorization - pentest this - bug bounty program"
@@ -259,7 +259,7 @@
     {
       "name": "impact-first-triage",
       "category": "core",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/core/impact-first-triage/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/core/impact-first-triage/SKILL.md",
       "description": "Convert a raw signal or component list into an impact statement a triager accepts \u2014 name the attacker, the asset, the precondition, and the severity that follows, or decide the signal is not reportable Also covers: prioritize findings, impact first, triage queue. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "impact first triage",
@@ -275,7 +275,7 @@
     {
       "name": "live-evidence",
       "category": "core",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/core/live-evidence/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/core/live-evidence/SKILL.md",
       "description": "Get from \"I think this is exploitable\" to a packet that contains the actual bytes, using Burp MCP (or a browser/HTTP MCP) plus captured traffic. Covers wiring the MCP server into the harness, sending the two-arm pair, exporting the capture, ingesting it into a packet with real status codes and response hashes, and re-running the gate. Use when the agent can describe an exploit but has not sent it, when a packet has hand-typed requests, when you need a Collaborator/OOB callback recorded, or when a triager asked for the exact request/response.",
       "triggers": [
         "- burp mcp - send request - capture traffic - har - repeater - collaborator - out of band - actual response - ingest evidence"
@@ -288,7 +288,7 @@
     {
       "name": "proof-discipline",
       "category": "core",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/core/proof-discipline/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/core/proof-discipline/SKILL.md",
       "description": "The evidence contract for every finding, on every platform. Defines the four verdicts (CONFIRMED, REFUTED, NEEDS_MORE_EVIDENCE, UNAVAILABLE), the JSON packet that must carry a finding, what counts as evidence versus a hint, how to build a negative control, and how to keep a flaky exploit out of a report. Use before writing any finding, when a finding feels real but has no second request, when a tool output looks like proof, when a triager disputed a report, or when the user asks \"is this actually exploitable?",
       "triggers": [
         "- is this a real bug - false positive - prove it - evidence - repro - validation - triager - confirmed"
@@ -304,7 +304,7 @@
     {
       "name": "redteam-mindset",
       "category": "core",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/core/redteam-mindset/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/core/redteam-mindset/SKILL.md",
       "description": "Red-team operator discipline \u2014 the mindset corrections that separate offensive testing from defensive WAPT. Built from authorized red-team work where conservative defaults caused multiple findings to be missed and one to be incorrectly retracted. Use at the START of any red-team engagement and again whenever feeling stuck or considering \"stopping\" on a defended target. The single most important skill to load when scope is \"external red team\" not \"bug bounty / WAPT\". Gate-first twin: core/hunt-brief. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "redteam-mindset",
@@ -321,7 +321,7 @@
     {
       "name": "triage-validation",
       "category": "core",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/core/triage-validation/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/core/triage-validation/SKILL.md",
       "description": "Finding validation before writing any report \u2014 7-Question Gate (all 7 questions), 4 pre-submission gates, always-rejected list, conditionally valid with chain table, CVSS 3.1 quick reference, severity decision guide, report title formula, 60-second pre-submit checklist. Use BEFORE writing any report. One wrong answer = kill the finding and move on. Saves N/A ratio. Gate-first twin: core/proof-discipline. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "triage-validation",
@@ -338,7 +338,7 @@
     {
       "name": "electron-surface-map",
       "category": "desktop",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/desktop/electron-surface-map/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/desktop/electron-surface-map/SKILL.md",
       "description": "Audit an Electron desktop app's renderer-to-native trust boundary. Extracts app.asar without the Electron runtime, maps nodeIntegration/contextIsolation/sandbox, preload bridges, IPC handlers without sender checks, openExternal and navigation sinks, then proves reachability with a CDP probe inside the running app. Use when the target ships a desktop app, when a HackerOne/Bugcrowd program includes a desktop client, when an updater or deep link is in scope, or when the user asks to \"look at the Electron app\".",
       "triggers": [
         "- electron - desktop app - asar - preload - contextBridge - ipc - nodeIntegration - desktop client"
@@ -350,7 +350,7 @@
     {
       "name": "django",
       "category": "frameworks",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/frameworks/django/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/frameworks/django/SKILL.md",
       "description": "Security testing playbook for Django applications covering ORM injection, middleware gaps, auth/session flaws, and template issues Also covers: django, drf, orm. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "django",
@@ -364,7 +364,7 @@
     {
       "name": "fastapi",
       "category": "frameworks",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/frameworks/fastapi/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/frameworks/fastapi/SKILL.md",
       "description": "Security testing playbook for FastAPI applications covering ASGI, dependency injection, and API vulnerabilities Also covers: fastapi, pydantic, starlette. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "fastapi",
@@ -378,7 +378,7 @@
     {
       "name": "hunt-aspnet",
       "category": "frameworks",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/frameworks/hunt-aspnet/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/frameworks/hunt-aspnet/SKILL.md",
       "description": "Hunt ASP.NET-specific surface \u2014 ViewState deserialization (signed-only vs encrypted), machineKey recovery, dual-parser MAC-bypass anti-pattern, request-validator bypass, trace.axd/elmah.axd disclosure, load-balanced ViewState cross-node failures, SafeControl enumeration via reflection, customErrors mode=Off stack-trace leaks, classic Webforms .aspx/.asmx/.svc surface. Built for ASP.NET Webforms + WCF + SharePoint farms. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-aspnet",
@@ -391,7 +391,7 @@
     {
       "name": "hunt-laravel",
       "category": "frameworks",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/frameworks/hunt-laravel/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/frameworks/hunt-laravel/SKILL.md",
       "description": "Hunt Laravel specific vulnerabilities \u2014 Debug mode leakage (APP_DEBUG=true exposes full stack trace + env vars), Laravel Telescope/Horizon dashboard unauthorized access, Ignition RCE (CVE-2021-3129), Signed URL manipulation, Queue Worker abuse, mass assignment via Eloquent, deserialization via cookies, .env file exposure. Use when target runs Laravel (PHP) \u2014 detected via X-Powered-By, Laravel session cookies, or /storage/ paths. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-laravel",
@@ -404,7 +404,7 @@
     {
       "name": "hunt-nextjs",
       "category": "frameworks",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/frameworks/hunt-nextjs/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/frameworks/hunt-nextjs/SKILL.md",
       "description": "Hunt Next.js specific vulnerabilities \u2014 Server Actions arbitrary function execution, Middleware auth bypass via static asset paths, ISR cache poisoning, Image Optimization SSRF (/_next/image), RSC payload leakage, getServerSideProps injection, source map exposure, debug endpoint leakage. Use when target runs Next.js 13/14/15 or any React SSR framework. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-nextjs",
@@ -420,7 +420,7 @@
     {
       "name": "hunt-nodejs",
       "category": "frameworks",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/frameworks/hunt-nodejs/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/frameworks/hunt-nodejs/SKILL.md",
       "description": "Hunt Node.js specific vulnerabilities \u2014 Prototype Pollution \u2192 RCE chains (lodash/merge/assign), Express trust proxy misconfiguration, child_process/eval injection, template engine SSTI (EJS/Pug/Handlebars), path traversal in file servers, require() injection, environment variable exfil via /proc/self/environ. Use when target runs Node.js/Express/Fastify/NestJS/Koa. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-nodejs",
@@ -433,7 +433,7 @@
     {
       "name": "hunt-springboot",
       "category": "frameworks",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/frameworks/hunt-springboot/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/frameworks/hunt-springboot/SKILL.md",
       "description": "Hunt Spring Boot specific vulnerabilities \u2014 Actuator endpoints (heapdump, env, loggers, mappings, shutdown), Spring Expression Language (SpEL) injection \u2192 RCE, H2 console RCE, Jolokia JMX exposure, Spring4Shell (CVE-2022-22965), Spring Cloud Function SPEL (CVE-2022-22963), heap dump credential extraction. Use when target runs Spring Boot \u2014 detected via X-Application-Context header, /actuator, Whitelabel Error Page, or Java stack traces. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-springboot",
@@ -446,7 +446,7 @@
     {
       "name": "nestjs",
       "category": "frameworks",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/frameworks/nestjs/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/frameworks/nestjs/SKILL.md",
       "description": "Security testing playbook for NestJS applications covering guards, pipes, decorators, module boundaries, and multi-transport auth Also covers: nest, nestjs, decorator authorization. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "nest",
@@ -460,7 +460,7 @@
     {
       "name": "nextjs",
       "category": "frameworks",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/frameworks/nextjs/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/frameworks/nextjs/SKILL.md",
       "description": "Security testing playbook for Next.js covering App Router, Server Actions, RSC, and Edge runtime vulnerabilities Also covers: next js, rsc, server actions. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "next js",
@@ -475,7 +475,7 @@
     {
       "name": "m365-entra-attack",
       "category": "identity",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/identity/m365-entra-attack/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/identity/m365-entra-attack/SKILL.md",
       "description": "Microsoft 365 / Entra ID red-team attack chain \u2014 current 2026 reality. AADSTS code reference, user enumeration vectors (with hardening status), Smart Lockout math, Conditional Access bypass options, ROPC + SAML SSO browser flow, Burp/Playwright templates. Built from authorized red-team work where ROPC spray surfaced pre-existing lockouts and CA-blocked credentials, plus real-time external attacker activity correlation. Use for any M365/Entra credential attack, password spray, user enumeration, CA-bypass exploration, or active-attacker-detection scenario. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "m365-entra-attack",
@@ -492,7 +492,7 @@
     {
       "name": "okta-attack",
       "category": "identity",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/identity/okta-attack/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/identity/okta-attack/SKILL.md",
       "description": "Okta-as-IdP red-team attack chain \u2014 tenant discovery, user enumeration (multiple vectors), authentication flow analysis (factors enumeration, push-notification fatigue, SMS bypass), password spray with lockout discipline, Okta-specific phishing primitives (kits, FastPass abuse, OIDC redirect_uri tampering), MFA enumeration, post-compromise admin API surface. Many enterprise orgs use Okta instead of (or alongside) Entra ID. Distinct endpoints, distinct rate-limiting, distinct factor flows. Use when recon shows `<tenant>.okta.com`, `<tenant>.okta-emea.com`, `<tenant>.oktapreview.com`, or autodiscover-style records pointing at Okta IdP. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "okta-attack",
@@ -508,7 +508,7 @@
     {
       "name": "enterprise-vpn-attack",
       "category": "infrastructure",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/infrastructure/enterprise-vpn-attack/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/infrastructure/enterprise-vpn-attack/SKILL.md",
       "description": "External SSL VPN / remote-access appliance attack matrix \u2014 Cisco ASA/AnyConnect, Fortinet FortiGate/FortiOS, Citrix NetScaler/ADC, Palo Alto GlobalProtect, Pulse Secure / Ivanti Connect Secure, SonicWall, F5 Big-IP. Covers version fingerprinting, CVE matrix (2018-2026), AAA backend identification, default credentials, configuration-disclosure paths, pre-auth RCE/SSRF/path-traversal exploits where applicable. Built from authorized-engagement Cisco ASA testing plus 2024-2026 enterprise VPN CVE landscape. Use whenever the target's perimeter exposes any SSL VPN appliance or remote-access gateway \u2014 these are the most common initial-access points in 2024-2026 actor TTPs. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "enterprise-vpn-attack",
@@ -521,7 +521,7 @@
     {
       "name": "hunt-tls-network",
       "category": "infrastructure",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/infrastructure/hunt-tls-network/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/infrastructure/hunt-tls-network/SKILL.md",
       "description": "Hunt TLS/SSL and DNS misconfigurations \u2014 missing HSTS (downgrade attack), weak cipher suites, expired/invalid certificates, mTLS bypass, missing SPF/DKIM/DMARC (email spoofing), DNS Zone Transfer (AXFR), dangling CNAME subdomain takeover, CAA records. Most of these are Info/Low on their own \u2014 this skill is opinionated about which findings actually pay (spoofable DMARC with delivered-to-inbox proof, AXFR returning internal hosts, dangling-CNAME takeover) versus which get rejected as best-practice noise (missing CAA, missing HSTS with no MitM position). Use during recon to find infrastructure weaknesses, and to TRIAGE them honestly before reporting. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-tls-network",
@@ -538,7 +538,7 @@
     {
       "name": "vmware-vcenter-attack",
       "category": "infrastructure",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/infrastructure/vmware-vcenter-attack/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/infrastructure/vmware-vcenter-attack/SKILL.md",
       "description": "VMware vSphere / vCenter Server external attack matrix \u2014 version fingerprinting, the high-impact CVE chain (CVE-2021-21972 vRealize unauth file upload, CVE-2021-21985 vSAN plugin RCE, CVE-2022-22954 Workspace ONE SSTI, CVE-2023-20887 Aria RCE, CVE-2024-37085 ESXi AD bypass, CVE-2023-34048 vCenter DCERPC OOB write APT-exploited), default credentials, SSO configuration disclosure, vmdir LDAP enumeration, ESXi Open SLP RCE history. ONLY for vCenter / Workspace ONE / Aria instances exposed to the internet \u2014 internal-network vCenter is out of scope per the external-only boundary. Use when recon shows port 443 with vCenter banner, `/ui` redirect, `/websso/SAML2/Metadata`, or VMware product fingerprints. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "vmware-vcenter-attack",
@@ -551,7 +551,7 @@
     {
       "name": "android-runtime-proof",
       "category": "mobile",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/mobile/android-runtime-proof/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/mobile/android-runtime-proof/SKILL.md",
       "description": "Prove an Android boundary on a real device instead of arguing from the manifest. Covers device governance and what is forbidden, launching exported components with adb, capturing the observation from dumpsys/logcat/screencap, proxying app traffic through the host, running the probe twice from a clean state, and recording a verdict. Use when a static Android finding needs runtime confirmation, when setting up a test device, when deciding whether logcat or dumpsys answers the question, or when the user asks \"can we actually prove it\".",
       "triggers": [
         "- adb - real device - logcat - dumpsys - runtime proof - frida - proxy android - test device"
@@ -563,7 +563,7 @@
     {
       "name": "android-surface-map",
       "category": "mobile",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/mobile/android-surface-map/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/mobile/android-surface-map/SKILL.md",
       "description": "Map what another app can touch in an Android APK, without a device. Parses the binary AndroidManifest, enumerates exported activities/services/receivers/providers with their intent filters and guards, flags WebView and secret signals from DEX, attributes them to the component that owns the code, and generates reviewable adb probes. Use when the target ships an APK, when a Play Store listing is in scope, when testing deep links or intent redirection, or when the user asks to \"look at the Android app\".",
       "triggers": [
         "- apk - android - exported activity - deep link - intent - content provider - webview - mobile app"
@@ -575,7 +575,7 @@
     {
       "name": "apk-redteam-pipeline",
       "category": "mobile",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/mobile/apk-redteam-pipeline/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/mobile/apk-redteam-pipeline/SKILL.md",
       "description": "End-to-end Android APK red-team pipeline \u2014 automated APK acquisition (Play Store + apkpure + apkmirror fallback), jadx decompilation, secret/URL/JWT/Firebase grep, pinned-cert extraction, exported-component enumeration, Frida runtime instrumentation templates, intent-injection probes. Built from an authorized external red-team engagement where 7 APKs were pulled manually, 4 download attempts truncated, and a hardcoded JWT + 30 internal API endpoints were recovered from one of the apps. Use when target has a mobile app catalogue (Play Store developer page), when you find an APK URL hosted on a web server, or when post-recon mentions \"mobile app\" in scope. Gate-first twin: mobile/android-surface-map. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "apk-redteam-pipeline",
@@ -592,7 +592,7 @@
     {
       "name": "ios-redteam-pipeline",
       "category": "mobile",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/mobile/ios-redteam-pipeline/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/mobile/ios-redteam-pipeline/SKILL.md",
       "description": "End-to-end iOS red-team pipeline \u2014 IPA acquisition (App Store extraction, TestFlight, enterprise/ad-hoc sideload), class-dump/Hopper/Ghidra static analysis, Info.plist + entitlements + Keychain secret extraction, App Transport Security (ATS) misconfig + certificate-pinning bypass (frida-ios-dump, objection, SSL Kill Switch 2), URL-scheme / Universal Link hijack, exported-service enumeration, Frida runtime instrumentation. Companion to apk-redteam-pipeline for the iOS side of a mobile app catalogue. Use when target has an iOS app (App Store listing, TestFlight link, enterprise MDM distribution), when an IPA URL is found hosted on a web server, or when post-recon mentions \"iOS app\" / \"mobile app\" in scope alongside an Apple developer account. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "ios-redteam-pipeline",
@@ -605,7 +605,7 @@
     {
       "name": "graphql",
       "category": "protocols",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/protocols/graphql/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/protocols/graphql/SKILL.md",
       "description": "GraphQL security testing covering introspection, resolver injection, batching attacks, and authorization bypass Also covers: introspection, graphql api, batching, resolver. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "introspection",
@@ -621,7 +621,7 @@
     {
       "name": "hunt-fintech-graphql",
       "category": "protocols",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/protocols/hunt-fintech-graphql/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/protocols/hunt-fintech-graphql/SKILL.md",
       "description": "Hunt fintech-specific GraphQL vulnerabilities: money-movement mutations (transfers, redemptions, withdrawals, card top-ups), ledger/balance/portfolio query IDOR, decimal-precision and rounding abuse, idempotency-key bypass enabling double-spend, KYC/PII field-level authorization gaps, and admin-override mutations reachable via mass assignment. Distinct from hunt-graphql, which owns generic GraphQL discovery and IDOR/mutation methodology \u2014 this skill owns the delta introduced when a GraphQL layer sits in front of a ledger, wallet, payments, banking, brokerage, or lending backend, where a resolver bug moves real money instead of just leaking data. Use when hunting a fintech, banking, payments, wallet, neobank, brokerage, or lending target that exposes a GraphQL API, or when a schema/response includes balance, transfer, ledger, redeem, quote, KYC, or account-linking fields. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence\u2026",
       "triggers": [
         "hunt-fintech-graphql",
@@ -635,7 +635,7 @@
     {
       "name": "hunt-graphql",
       "category": "protocols",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/protocols/hunt-graphql/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/protocols/hunt-graphql/SKILL.md",
       "description": "Hunting skill for graphql vulnerabilities. Built from 12 public bug bounty reports across IDOR via node() / GID, mutation IDOR including AI/LLM features, cross-tenant IDOR, SSRF via argument, batching-DoS, query-cost-bypass, SQLi via argument, broken-object-level-authz, auth-bypass via unscoped mutations, and PII exposure from missing field-level authz. Use when hunting graphql on any target. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-graphql",
@@ -651,7 +651,7 @@
     {
       "name": "hunt-grpc",
       "category": "protocols",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/protocols/hunt-grpc/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/protocols/hunt-grpc/SKILL.md",
       "description": "Hunt gRPC vulnerabilities \u2014 server reflection enabled (enumerate all services/methods), missing authentication / metadata-stripping on internal endpoints, plaintext gRPC over HTTP/2, internal endpoint disclosure, proto file leakage, gRPC-Web/grpc-gateway transcoding injection, and HTTP/2 Rapid Reset DoS (CVE-2023-44487). Use when target exposes port 50051 / 443 / 8443 / 9090 with HTTP/2, when grpcurl/grpcui detects reflection, when an Envoy or grpc-gateway proxy is fronting a microservice, or when recon reveals a microservice architecture. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-grpc",
@@ -664,7 +664,7 @@
     {
       "name": "hunt-websocket",
       "category": "protocols",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/protocols/hunt-websocket/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/protocols/hunt-websocket/SKILL.md",
       "description": "Hunt WebSocket vulnerabilities \u2014 Cross-Site WebSocket Hijacking (CSWSH), missing/weak Origin validation on the WS handshake, no per-message authentication, message tampering, socket.io namespace/room authorization bypass, and handshake-layer Upgrade smuggling. Use when target has WebSocket endpoints (ws:// or wss://), socket.io / SignalR / Phoenix Channels, real-time features, chat, live dashboards, notifications, or trading platforms. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-websocket",
@@ -677,7 +677,7 @@
     {
       "name": "oauth",
       "category": "protocols",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/protocols/oauth/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/protocols/oauth/SKILL.md",
       "description": "OAuth 2.0 and OIDC flow security testing covering redirect manipulation, token leakage, PKCE bypass, and client misconfiguration Also covers: oauth, redirect uri, pkce, authorization code, sso. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "oauth",
@@ -693,7 +693,7 @@
     {
       "name": "asset-discovery",
       "category": "reconnaissance",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/reconnaissance/asset-discovery/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/reconnaissance/asset-discovery/SKILL.md",
       "description": "Passive asset and attack-surface discovery via certificate transparency, TLS SAN pivoting, passive DNS, and ASN/IP enumeration to find hosts beyond subdomain brute force Also covers: recon, subdomain, enumeration, attack surface. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "asset discovery",
@@ -710,7 +710,7 @@
     {
       "name": "infrastructure-lifecycle",
       "category": "reconnaissance",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/reconnaissance/infrastructure-lifecycle/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/reconnaissance/infrastructure-lifecycle/SKILL.md",
       "description": "Discovery and security analysis of abandoned or ownership-drifted infrastructure trusted by software, firmware, DNS, mail, update systems, packages, scripts, telemetry, and deployed agents Also covers: dangling record, abandoned service, mx record, update endpoint. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "infrastructure lifecycle",
@@ -727,7 +727,7 @@
     {
       "name": "offensive-osint",
       "category": "reconnaissance",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/reconnaissance/offensive-osint/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/reconnaissance/offensive-osint/SKILL.md",
       "description": "Operational arsenal for authorized external red-team and bug-bounty recon. Concrete probes, wordlists, regexes, dorks, curl one-liners for: subdomain enum, GraphQL/Swagger/REST discovery, identity fabric (Entra/Okta/ADFS/Google/SAML/M365 deep \u2014 Teams/SharePoint/OneDrive), cloud bucket enum (S3/GCS/Azure), CDN/WAF bypass, origin discovery, vendor fingerprinting (Citrix/F5/Pulse/Fortinet/PaloAlto/Cisco/VMware), CI/CD exposure, 48-pattern secret-scan catalog (AWS/GCP/GitHub/Stripe/Slack/Anthropic/OpenAI/Atlassian/DataDog/npm/PyPI), Postman workspaces, breach correlation (HudsonRock/HIBP/DeHashed/IntelX), TLS/JA3 audit, certificate transparency, JS endpoint extraction, package registry leaks, mobile/APK recon, sat imagery, sector-specific recon (healthcare DICOM, finance SWIFT, ICS/SCADA Modbus/BACnet). Detail content in 15 modular reference files, loaded on demand. Use for any authorized recon: scoping, asset discovery, attack-path mapping, secret triage, severity scoring. Tradecraft\u2026",
       "triggers": [
         "offensive-osint",
@@ -745,7 +745,7 @@
     {
       "name": "osint-methodology",
       "category": "reconnaissance",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/reconnaissance/osint-methodology/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/reconnaissance/osint-methodology/SKILL.md",
       "description": "Plan and run OSINT for authorized red-team reconnaissance and external attack-surface assessments. Use for seed discovery, asset expansion and enrichment, exposure analysis, and reporting. Covers asset graphs, identity and authentication mapping, APIs, JavaScript, mobile and cloud surfaces, exposure confidence and severity, detectability-aware probing, read-only validation, CVE/EPSS/KEV prioritization, threat-actor attribution, cryptocurrency tracing, image and video forensics, and chronolocation. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "osint-methodology",
@@ -758,7 +758,7 @@
     {
       "name": "source-aware-discovery",
       "category": "reconnaissance",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/reconnaissance/source-aware-discovery/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/reconnaissance/source-aware-discovery/SKILL.md",
       "description": "Enumeration discipline for reading code \u2014 which locations to keep as separate candidates, which safe siblings prove nothing, and the per-family sweeps that are routinely missed Also covers: white box, source code, code review. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "source aware discovery",
@@ -774,7 +774,7 @@
     {
       "name": "web2-recon",
       "category": "reconnaissance",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/reconnaissance/web2-recon/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/reconnaissance/web2-recon/SKILL.md",
       "description": "Web2 recon pipeline \u2014 subdomain enumeration (subfinder, Chaos API, assetfinder), live host discovery (dnsx, httpx), URL crawling (katana, waybackurls, gau), directory fuzzing (ffuf), JS analysis (LinkFinder, SecretFinder), continuous monitoring (new subdomain alerts, JS change detection, GitHub commit watch). Use when starting recon on any web2 target or when asked about asset discovery, subdomain enum, or attack surface mapping. Gate-first twin: reconnaissance/asset-discovery. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "web2-recon",
@@ -791,7 +791,7 @@
     {
       "name": "fix-verification",
       "category": "reporting",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/reporting/fix-verification/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/reporting/fix-verification/SKILL.md",
       "description": "How to verify a proposed code fix before shipping it \u2014 the ordered gates, what disqualifies a fix, and when to withhold the suggestion instead Also covers: retest, patch verification, remediation check. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "fix verification",
@@ -807,7 +807,7 @@
     {
       "name": "severity-calibration",
       "category": "reporting",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/reporting/severity-calibration/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/reporting/severity-calibration/SKILL.md",
       "description": "Qualitative rubric for what actually deserves high/critical severity, and an acceptance checklist to apply before rating a finding Also covers: cvss, severity, vrt, impact rating. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "severity calibration",
@@ -824,7 +824,7 @@
     {
       "name": "writing-the-report",
       "category": "reporting",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/reporting/writing-the-report/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/reporting/writing-the-report/SKILL.md",
       "description": "Turn passing packets and a coverage ledger into a submission a triager can accept without asking anything. Covers the report skeleton, quoting evidence so it is checkable, severity that survives a downgrade, out-of-scope rebuttals, redaction, and the coverage section that makes \"no findings\" honest. Use after a packet passes kestrel packet check, when writing a HackerOne/Bugcrowd/Intigriti submission, when a report was closed as informational or N/A, or when the user asks to \"write it up\".",
       "triggers": [
         "- write report - submit - hackerone report - bugcrowd - cvss - severity - triage - disclosure"
@@ -840,7 +840,7 @@
     {
       "name": "dependency-cve-scanning",
       "category": "supply-chain",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/supply-chain/dependency-cve-scanning/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/supply-chain/dependency-cve-scanning/SKILL.md",
       "description": "Supply-chain / SCA playbook \u2014 scan repository lockfiles for known dependency CVEs and report them with create_dependency_report (no dynamic PoC required) Also covers: sca, dependency, cve, supply chain. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "dependency cve scanning",
@@ -857,7 +857,7 @@
     {
       "name": "hunt-cicd",
       "category": "supply-chain",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/supply-chain/hunt-cicd/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/supply-chain/hunt-cicd/SKILL.md",
       "description": "Hunt CI/CD pipeline vulnerabilities \u2014 GitHub Actions workflow injection (pull_request_target Pwnrequest + ${{ }}-into-shell), self-hosted runner poisoning, OIDC trust-policy abuse, Jenkins script-console RCE and CVE-2024-23897 file read, GitLab CI runner-token registration, Terraform state file leakage, artifact/log secret leakage, pipeline env-var disclosure. Use when target has a public GitHub/GitLab org, exposed CI dashboards (Jenkins/TeamCity/Drone/Argo), or build artifacts/images are reachable. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-cicd",
@@ -870,7 +870,7 @@
     {
       "name": "npx-confusion",
       "category": "supply-chain",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/supply-chain/npx-confusion/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/supply-chain/npx-confusion/SKILL.md",
       "description": "Test package and executable identity confusion in npx, npm exec, and bunx fallback, plus explicit auto-fetch runners such as pnpm/yarn dlx and deno run npm:, with runner-specific resolution analysis, registry-state controls, reporting gates, and false-positive elimination Also covers: dependency confusion, package runner, npm exec, bunx. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "npx confusion",
@@ -887,7 +887,7 @@
     {
       "name": "supply-chain-attack-recon",
       "category": "supply-chain",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/supply-chain/supply-chain-attack-recon/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/supply-chain/supply-chain-attack-recon/SKILL.md",
       "description": "External recon for software supply-chain attack surface \u2014 package-namespace squatting candidates, dependency-confusion vulnerabilities, GitHub Actions injection openings, container image registry exposure, SBOM mining, internal-package-name leakage, and CI/CD configuration exposure. Reconnaissance and identification ONLY \u2014 actual package publishing / typosquat attacks are EXTERNAL-OFFENSIVE and require explicit written sign-off because they can affect the entire npm/PyPI ecosystem. Use when the target has a public GitHub org, when their build artifacts/SBOMs are reachable, when their docker images are on Docker Hub/GHCR, or when you find internal package names in their JS bundles. Gate-first twin: supply-chain/dependency-cve-scanning. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "supply-chain-attack-recon",
@@ -905,7 +905,7 @@
     {
       "name": "active-directory",
       "category": "technologies",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/technologies/active-directory/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/technologies/active-directory/SKILL.md",
       "description": "Active Directory / Kerberos domain testing covering roasting, delegation abuse, AD CS (ESC1-ESC17), NTLM coercion+relay, DACL abuse, and credential dumping Also covers: ad, ldap, kerberos, domain controller. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "active directory",
@@ -922,7 +922,7 @@
     {
       "name": "auth0",
       "category": "technologies",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/technologies/auth0/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/technologies/auth0/SKILL.md",
       "description": "Auth0 tenant security testing covering misconfigured rules/actions, scope escalation, MFA bypass, and cross-application token confusion Also covers: auth0, tenant, action script. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "auth0",
@@ -936,7 +936,7 @@
     {
       "name": "firebase",
       "category": "technologies",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/technologies/firebase/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/technologies/firebase/SKILL.md",
       "description": "Firebase security testing covering Firestore, Storage rules, Realtime Database, Auth, Functions, and client-side trust issues Also covers: firestore, firebase rules, storage rules. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "firestore",
@@ -951,7 +951,7 @@
     {
       "name": "grafana-prometheus",
       "category": "technologies",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/technologies/grafana-prometheus/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/technologies/grafana-prometheus/SKILL.md",
       "description": "Grafana, Prometheus, Alertmanager and exporter security testing \u2014 turning exposed observability into SSRF, credential theft, RCE, and lateral movement into the internal network Also covers: grafana, prometheus, dashboard, metrics. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "grafana prometheus",
@@ -968,7 +968,7 @@
     {
       "name": "hunt-sharepoint",
       "category": "technologies",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/technologies/hunt-sharepoint/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/technologies/hunt-sharepoint/SKILL.md",
       "description": "Hunt Microsoft SharePoint Server (2013/2016/2019/Subscription Edition) on-prem farms \u2014 anonymous endpoint enumeration, version disclosure, legacy SOAP login bypass (Authentication.asmx), ToolShell precondition chain (CVE-2025-53770), SafeControl reflection enumeration via Picker.aspx, NTLM Type-2 AD topology disclosure, custom-branding module discovery, EoL farm permanent-CVE-window exploitation, FormDigest anonymous issuance, file-extension blocklist NOT-an-oracle pattern, custom-zone Forms auth bridging on-prem AD. Use when target has SharePoint headers (SPRequestGuid, X-MS-InvokeApp, X-SharePointHealthScore, MicrosoftSharePointTeamServices) or paths (/_layouts/15/, /_vti_bin/, /_api/, /_catalogs/). Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-sharepoint",
@@ -981,7 +981,7 @@
     {
       "name": "llm-applications",
       "category": "technologies",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/technologies/llm-applications/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/technologies/llm-applications/SKILL.md",
       "description": "End-to-end security testing for LLM, RAG, embedding, agent, and model-serving applications. Covers the OWASP Top 10 for LLM Applications 2026 (LLM01-LLM10): prompt injection, sensitive disclosure, excessive agency, supply chain, data/model poisoning, unbounded consumption, misinformation, hidden context exposure, vector weaknesses, and improper output handling. Use for architecture mapping, source review, black-box testing, and complete LLM application assessments. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "llm applications",
@@ -994,7 +994,7 @@
     {
       "name": "supabase",
       "category": "technologies",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/technologies/supabase/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/technologies/supabase/SKILL.md",
       "description": "Supabase security testing covering Row Level Security, PostgREST, Edge Functions, and service key exposure Also covers: supabase, row level security, rls. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "supabase",
@@ -1008,7 +1008,7 @@
     {
       "name": "agent-browser",
       "category": "tooling",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/tooling/agent-browser/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/tooling/agent-browser/SKILL.md",
       "description": "agent-browser CLI for headless Chrome via shell. Snapshot-and-ref workflow, click/fill/extract, screenshots, multi-tab, multi-session, network mocking. Pre-installed in the sandbox; invoke via exec_command. Also covers: browser automation, playwright, headless. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "agent browser",
@@ -1024,7 +1024,7 @@
     {
       "name": "ffuf",
       "category": "tooling",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/tooling/ffuf/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/tooling/ffuf/SKILL.md",
       "description": "ffuf fuzzing syntax with matcher/filter strategy and non-interactive defaults. Also covers: ffuf, fuzzing, wordlist. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "ffuf",
@@ -1038,7 +1038,7 @@
     {
       "name": "httpx",
       "category": "tooling",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/tooling/httpx/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/tooling/httpx/SKILL.md",
       "description": "ProjectDiscovery httpx probing syntax, exact probe flags, and automation-safe output patterns. Also covers: httpx, probing, fingerprint. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "httpx",
@@ -1052,7 +1052,7 @@
     {
       "name": "hurl",
       "category": "tooling",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/tooling/hurl/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/tooling/hurl/SKILL.md",
       "description": "Reproducible, reviewable HTTP request chains and response assertions with Hurl for authorized multi-step security validation, vulnerable-versus-fixed regression cases, captured values, and low-rate semantic oracles Also covers: hurl, http test file. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "hurl",
@@ -1065,7 +1065,7 @@
     {
       "name": "hypothesis",
       "category": "tooling",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/tooling/hypothesis/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/tooling/hypothesis/SKILL.md",
       "description": "Property-based local differential testing with Hypothesis for parsers, canonicalizers, serializers, validators, routers, and other pure functions, emphasizing explicit invariants, shrinking, reproducibility, and bounded resource use Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "hypothesis"
@@ -1077,7 +1077,7 @@
     {
       "name": "katana",
       "category": "tooling",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/tooling/katana/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/tooling/katana/SKILL.md",
       "description": "Katana crawler syntax, depth/js/known-files behavior, and stable concurrency controls. Also covers: katana, crawler, url discovery. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "katana",
@@ -1091,7 +1091,7 @@
     {
       "name": "naabu",
       "category": "tooling",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/tooling/naabu/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/tooling/naabu/SKILL.md",
       "description": "Naabu port-scanning syntax with host input, scan-type, verification, and rate controls. Also covers: naabu, port scan. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "naabu",
@@ -1104,7 +1104,7 @@
     {
       "name": "nmap",
       "category": "tooling",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/tooling/nmap/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/tooling/nmap/SKILL.md",
       "description": "Canonical Nmap CLI syntax, two-pass scanning workflow, and sandbox-safe bounded scan patterns. Also covers: nmap, port scan. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "nmap",
@@ -1117,7 +1117,7 @@
     {
       "name": "nuclei",
       "category": "tooling",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/tooling/nuclei/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/tooling/nuclei/SKILL.md",
       "description": "Exact Nuclei command structure, template selection, and bounded high-throughput execution controls. Also covers: nuclei, template scan. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "nuclei",
@@ -1130,7 +1130,7 @@
     {
       "name": "opengrep",
       "category": "tooling",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/tooling/opengrep/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/tooling/opengrep/SKILL.md",
       "description": "Exact Opengrep CLI structure, bundled offline rules, scoped rule selection, taint mode, and automation-safe output patterns. Also covers: opengrep, semgrep, rule. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "opengrep",
@@ -1144,7 +1144,7 @@
     {
       "name": "python",
       "category": "tooling",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/tooling/python/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/tooling/python/SKILL.md",
       "description": "Run Python through exec_command in the SDK sandbox. Use the image-baked caido_api module for Caido proxy automation from Python scripts. Also covers: python script, tooling. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "python script",
@@ -1158,7 +1158,7 @@
     {
       "name": "sqlmap",
       "category": "tooling",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/tooling/sqlmap/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/tooling/sqlmap/SKILL.md",
       "description": "sqlmap target syntax, non-interactive execution, and common validation/enumeration workflows. Also covers: sqlmap, automated sqli. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "sqlmap",
@@ -1171,7 +1171,7 @@
     {
       "name": "subfinder",
       "category": "tooling",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/tooling/subfinder/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/tooling/subfinder/SKILL.md",
       "description": "Subfinder passive subdomain enumeration syntax, source controls, and pipeline-ready output patterns. Also covers: subfinder, subdomain enum. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "subfinder",
@@ -1184,7 +1184,7 @@
     {
       "name": "agentic-system-security",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/agentic-system-security/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/agentic-system-security/SKILL.md",
       "description": "Security testing for authorized AI agents and MCP-style tool ecosystems, covering effective authority, tool/resource/prompt inventory, confused-deputy behavior, side-effect authorization, cross-tenant isolation, executable component supply chain, shadow integrations, and repeatable safety regression Also covers: mcp, tool permissions, agent authority, llm agent. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "agentic system security",
@@ -1201,7 +1201,7 @@
     {
       "name": "argument-injection",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/argument-injection/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/argument-injection/SKILL.md",
       "description": "Test shell-free command argument injection across argv builders and CLI parsers, including option smuggling, response/config-file parsing, argument-boundary reparsing, and Windows Unicode-to-ANSI Best-Fit transformations Also covers: cli injection, option injection, argument file. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "argument injection",
@@ -1217,7 +1217,7 @@
     {
       "name": "authentication-jwt",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/authentication-jwt/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/authentication-jwt/SKILL.md",
       "description": "JWT and OIDC security testing covering token forgery, algorithm confusion, and claim manipulation Also covers: jwt, token forgery, alg none, jwks, claim confusion. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "authentication jwt",
@@ -1236,7 +1236,7 @@
     {
       "name": "broken-function-level-authorization",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/broken-function-level-authorization/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/broken-function-level-authorization/SKILL.md",
       "description": "BFLA testing for action-level authorization failures across endpoints, admin functions, and API operations Also covers: bfla, missing function level access control, role escalation, admin endpoint. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "broken function level authorization",
@@ -1253,7 +1253,7 @@
     {
       "name": "browser-security",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/browser-security/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/browser-security/SKILL.md",
       "description": "Browser-internals security testing for browsing-context relationships, postMessage, client-side path traversal, XS-Leaks, service workers, Web Workers, navigation behavior, CSP interactions, caches, and cross-origin state machines Also covers: postmessage, xs leak, service worker, cors, window opener. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "browser security",
@@ -1271,7 +1271,7 @@
     {
       "name": "business-logic",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/business-logic/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/business-logic/SKILL.md",
       "description": "Business logic testing for workflow bypass, state manipulation, and domain invariant violations Also covers: logic flaw, price manipulation, negative quantity, workflow bypass, invariant. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "business logic",
@@ -1289,7 +1289,7 @@
     {
       "name": "csrf",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/csrf/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/csrf/SKILL.md",
       "description": "CSRF testing covering token bypass, SameSite cookies, CORS misconfigurations, and state-changing request abuse Also covers: cross site request forgery, same site, state change. Ends with a class-specific proof gate: what CONFIRMED must show, the control that isolates the cause, and the reasons the hypothesis dies.",
       "triggers": [
         "cross site request forgery",
@@ -1304,7 +1304,7 @@
     {
       "name": "header-injection",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/header-injection/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/header-injection/SKILL.md",
       "description": "HTTP header injection testing covering CRLF / response splitting, cache poisoning, Host-header confusion, cookie fixation, and proxy / forwarding header smuggling Also covers: crlf, response splitting, host header, cache poisoning. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "header injection",
@@ -1321,7 +1321,7 @@
     {
       "name": "http-request-smuggling",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/http-request-smuggling/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/http-request-smuggling/SKILL.md",
       "description": "HTTP request smuggling testing covering CL.TE, TE.CL, H2.CL, H2.TE, and HTTP/2 desync techniques with practical detection and exploitation methodology Also covers: smuggling, desync, clte, tecl. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "http request smuggling",
@@ -1338,7 +1338,7 @@
     {
       "name": "hunt-api-misconfig",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-api-misconfig/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-api-misconfig/SKILL.md",
       "description": "Hunt API security misconfiguration \u2014 mass assignment, prototype pollution, HTTP verb tampering. Mass assignment: send {is_admin:true, role:admin, verified:true} on profile/account/reset endpoints \u2014 server blindly applies. JWT signature/crypto forging (alg:none, key confusion, kid/jku) is owned by hunt-jwt-crypto; this skill covers only non-crypto JWT handling. Prototype pollution: __proto__ injection in JSON merge / Object.assign / lodash _.merge \u2192 polluted prototype reaches sink (RCE in Node, XSS in browser). HTTP verb: GET-bypass-CSRF, X-HTTP-Method-Override, TRACE enabled. Detection: API responses with extra fields, JWTs in headers (decode at jwt.io). CORS misconfiguration (reflect-any-origin, null origin, subdomain-regex bypass, postMessage) is owned by hunt-cors. Use when hunting API misconfigs, mass-assignment, prototype pollution (JWT crypto \u2192 hunt-jwt-crypto). Gate-first twin: vulnerabilities/broken-function-level-authorization. Tradecraft detail: payload tables, bypass\u2026",
       "triggers": [
         "hunt-api-misconfig",
@@ -1355,7 +1355,7 @@
     {
       "name": "hunt-ato",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-ato/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-ato/SKILL.md",
       "description": "Hunt account takeover taxonomy \u2014 9 distinct paths to ATO, plus chains. Paths: (1) password reset flaws (host-header injection redirects token, predictable/numeric token, Referer leak, no-expiry/reuse), (2) email change without re-auth, (3) OAuth account-link CSRF, (4) MFA bypass (per hunt-mfa-bypass), (5) session fixation, (6) JWT manipulation (forge token to another identity; crypto details \u2192 hunt-jwt-crypto), (7) password change without step-up (chain with login timing/length oracle), (8) social-recovery / security-question brute-force, (9) SSO subdomain takeover at OAuth redirect_uri. Chains: cookie theft + password oracle + no step-up = persistent ATO; lax redirect_uri = auth-code theft; dangling-CNAME takeover at redirect_uri = ATO. Validate: demonstrate real takeover of test account B from attacker A's session; OOB/Collaborator confirm blind token-leak steps. Use when hunting ATO chains, testing password reset / email change / MFA / OAuth / session / JWT, or chaining\u2026",
       "triggers": [
         "hunt-ato",
@@ -1370,7 +1370,7 @@
     {
       "name": "hunt-auth-bypass",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-auth-bypass/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-auth-bypass/SKILL.md",
       "description": "Hunting skill for auth bypass vulnerabilities. Built from 12 public bug bounty reports across SAML XSW / parser-differential (GitHub Enterprise CVE-2025-25291/25292), SAML signature stripping (Uber, Rocket.Chat, samlify CVE-2025-47949), SAML domain enforcement bypass via control characters (HackerOne 2024), partner-portal cross-IdP assertion reuse (Slack), WordPress XMLRPC bypassing SSO (Uber), JWT alg-confusion HS256/RS256 (Jitsi), JWT signature-validation skip (Linktree, Newspack), and token-audience confusion (Argo CD CVE-2023-22482). For standalone JWT signature/crypto forging (alg:none, key confusion, kid/jku) see hunt-jwt-crypto; this skill covers JWT only inside SSO/SAML/token-trust bypass chains. SAML assertion-layer attacks (XSW, comment injection, signature stripping, XXE-in-assertion) are owned by hunt-saml; this skill owns the broader cross-protocol auth-bypass taxonomy. Use when hunting auth bypass \u2014 see the Legacy-Protocol Matrix for branded-UI vs legacy-endpoint\u2026",
       "triggers": [
         "hunt-auth-bypass",
@@ -1387,7 +1387,7 @@
     {
       "name": "hunt-brute-force",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-brute-force/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-brute-force/SKILL.md",
       "description": "Hunt Missing/Weak Rate Limiting \u2014 login brute force, OTP/2FA brute force (10^6 keyspace), password-reset-token brute, credential stuffing, username/email enumeration via error-string / status-code / timing differences, weak password policy, missing CAPTCHA (CAPTCHA token replay / single-use / concurrency-window bypass specifics \u2192 hunt-captcha-bypass), IP-based rate-limit bypass via X-Forwarded-For and friends, ReDoS. Distinguishes hard lockout vs soft IP-throttle vs CAPTCHA-injection vs silent shadow-throttling (avoids false-negative 'no rate limit' conclusions). Medium to Critical depending on what the brute reaches (OTP\u2192ATO = Critical). Gate-first twin: vulnerabilities/weak-password-detection. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-brute-force",
@@ -1404,7 +1404,7 @@
     {
       "name": "hunt-business-logic",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-business-logic/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-business-logic/SKILL.md",
       "description": "Hunting skill for business logic vulnerabilities. Built from 12 public bug bounty reports. Covers coupon-race-stacking (Instacart, Stripe, Reverb), negative-quantity-in-cart price tampering (Upserve, Eternal/Zomato), decimal/fraction price-field overflow (Shipt), client-side checkout amount trust on PayPal redirect (WordPress.org), price-per-unit mass-assignment (Krisp), and archived-price swap / cart-TOCTOU (Stripe). Use when hunting business logic \u2014 heavy emphasis on financial-impact-demonstrated cases. Gate-first twin: vulnerabilities/business-logic. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-business-logic",
@@ -1421,7 +1421,7 @@
     {
       "name": "hunt-cache-poison",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-cache-poison/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-cache-poison/SKILL.md",
       "description": "Hunting skill for cache poison vulnerabilities. Built from 10 public bug bounty reports including X-Forwarded-Host poisoning, X-HTTP-Method-Override / GCS cache, reflected\u2192stored XSS via cache, classic Omer-Gil Web Cache Deception, Cloudflare Cache Deception Armor bypass, session-token cache deception, Akamai hop-by-hop smuggling \u2192 server-side edge poisoning, and Kettle's 2024 path-normalization WCD against Cloudflare/Fastly/GCP. Host/X-Forwarded-Host injection that reaches app logic (reset-link poisoning, routing SSRF, OAuth issuer) is owned by hunt-host-header; this skill owns the case where the poisoned response is CACHED and served to other users. Use when hunting cache poisoning, Web Cache Deception, CDN-fronted apps. Gate-first twin: vulnerabilities/header-injection. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-cache-poison",
@@ -1438,7 +1438,7 @@
     {
       "name": "hunt-captcha-bypass",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-captcha-bypass/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-captcha-bypass/SKILL.md",
       "description": "Hunt CAPTCHA Bypass \u2014 6 distinct patterns: (1) CAPTCHA field simply omitted from the request (server-side validation absent), (2) CAPTCHA token replayed from a solved challenge (no single-use enforcement), (3) CAPTCHA response accepted on a different endpoint than it was solved on (no binding to action/session), (4) static or predictable CAPTCHA values accepted (e.g. '0', 'null', empty string), (5) audio/accessibility CAPTCHA trivially solvable programmatically, (6) CAPTCHA only enforced after N failures (first N requests bypass it). Detection: intercept a successful form submission, remove the CAPTCHA field entirely, replay \u2014 if it still succeeds, server-side validation is absent. Medium severity standalone; High when it removes the only rate-limit gate protecting a login, registration, or payment endpoint. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-captcha-bypass",
@@ -1454,7 +1454,7 @@
     {
       "name": "hunt-clickjacking",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-clickjacking/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-clickjacking/SKILL.md",
       "description": "Hunt Clickjacking \u2014 missing X-Frame-Options / CSP frame-ancestors lets an attacker embed the target page in an invisible iframe and trick victims into clicking buttons they cannot see (UI redressing). Targets: login flows, money transfers, account settings, OAuth confirmation pages. Confirm by fetching the page, then PROVE it frames in a real browser and a sensitive state-changing action survives the cross-site context (SameSite cookies / framebusting JS can defeat it) \u2014 header-absence alone is not a finding. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-clickjacking",
@@ -1469,7 +1469,7 @@
     {
       "name": "hunt-cors",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-cors/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-cors/SKILL.md",
       "description": "Hunt CORS Misconfiguration \u2014 origin-reflection with credentials, null-origin trust, subdomain-regex bypass (unanchored vs unescaped-dot vs prefix-only), pre-flight (OPTIONS) gating bypass, postMessage origin checks. High only when an attacker-controlled origin can perform a CREDENTIALED cross-origin read of sensitive data and you have proven it in a browser. Use when testing API endpoints, SPAs, or any app emitting Access-Control-* headers. Gate-first twin: vulnerabilities/browser-security. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-cors",
@@ -1486,7 +1486,7 @@
     {
       "name": "hunt-csrf",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-csrf/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-csrf/SKILL.md",
       "description": "Hunting skill for csrf vulnerabilities. Built from 15 public bug bounty reports including modern variants \u2014 SameSite=Lax sibling-subdomain bypass (Argo CD CVE-2024-22424), GraphQL mutations-via-GET (GitLab $3,370), framework-wide CSRF middleware disabled (Stripe Dashboard $5,000), path-traversal CSRF-token bypass (GitHub Enterprise CVE-2022-23732 $10k), Origin-omission bypass (TikTok $2,500), OAuth-state null-byte (Streamlabs), WebSocket CSRF / CSWSH (Coda), default-SameSite email-change \u2192 ATO (YoYo Games $400), social-account-link CSRF (HackerOne), JSON-CSRF via text/plain on email-change (TikTok $500). Use when hunting modern CSRF \u2014 heavy emphasis on chain-to-ATO patterns. Gate-first twin: vulnerabilities/csrf. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-csrf",
@@ -1503,7 +1503,7 @@
     {
       "name": "hunt-deserialization",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-deserialization/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-deserialization/SKILL.md",
       "description": "Hunt Insecure Deserialization \u2014 Java gadget chains (ysoserial), PHP object injection (phpggc), Python pickle RCE, .NET BinaryFormatter, Ruby Marshal.load, JNDI/Log4Shell. RCE via deserialization is almost always Critical. Use when target runs Java, PHP serialization, Python pickle, .NET, or Ruby on Rails. Gate-first twin: vulnerabilities/insecure-deserialization. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-deserialization",
@@ -1520,7 +1520,7 @@
     {
       "name": "hunt-dom",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-dom/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-dom/SKILL.md",
       "description": "Hunt client-side DOM vulnerabilities \u2014 DOM Clobbering (overwrite JS globals via HTML injection), PostMessage hijacking (missing origin check), Service Worker abuse (intercept requests from same-origin script), CSS Injection/Exfiltration (attribute selectors \u2192 token char-by-char via OOB), client-side template injection, dangerouslySetInnerHTML. Grounded in named public research: Gareth Heyes / PortSwigger DOM-clobbering + DOM-Invader, Micha\u0142 Bentkowski DOMPurify clobbering bypasses, jQuery htmlPrefilter XSS (CVE-2020-11022 / CVE-2020-11023), d0nut CSS-exfil research. Use when hunting DOM-XSS, client-side auth bypass, or token exfiltration without server-side interaction. Gate-first twin: vulnerabilities/xss. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-dom",
@@ -1537,7 +1537,7 @@
     {
       "name": "hunt-exceptional-conditions",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-exceptional-conditions/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-exceptional-conditions/SKILL.md",
       "description": "Hunt mishandling of exceptional conditions \u2014 feed an endpoint malformed/unexpected input (wrong type, broken JSON, oversized field, null byte) and make it fail OPEN or leak internals: a verbose stack-trace / framework error page that discloses ORM internals, server file paths, library versions, or a language traceback. Use on any input-accepting endpoint (JSON APIs, forms, query params). Medium-High when the leak exposes internal structure that arms a deeper attack. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-exceptional-conditions",
@@ -1554,7 +1554,7 @@
     {
       "name": "hunt-file-upload",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-file-upload/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-file-upload/SKILL.md",
       "description": "Hunt file upload bugs \u2014 RCE via webshell, XSS via SVG/HTML, SSRF via XXE in DOCX, path traversal via filename. Bypass tables (10 techniques): double extension (shell.php.jpg if server checks last ext only), magic bytes spoofing (PNG header on PHP), null byte (shell.php\\0.jpg), case (PHP, .Php, .pHP), .htaccess upload to enable execution, SVG with <script>, HTML/SVG XSS, DOCX with embedded XXE, ZIP slip (../../../etc/passwd in archive), polyglot files. Detection: any /upload, /avatar, /profile-picture, /attachment, /import endpoint. Test: upload PHP/JSP/ASPX shells, request via direct URL, check response. Validate: actual code execution (whoami output) for RCE; reflected XSS in profile-photo URL. Use when testing file upload features, avatar/attachment endpoints, import/export functions, XML/DOCX/ZIP processors. Real paid examples. Gate-first twin: vulnerabilities/insecure-file-uploads. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class\u2026",
       "triggers": [
         "hunt-file-upload",
@@ -1571,7 +1571,7 @@
     {
       "name": "hunt-forgot-password",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-forgot-password/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-forgot-password/SKILL.md",
       "description": "Hunt Forgot Password / Account Recovery Authentication Flaws \u2014 5 distinct patterns: (1) username enumeration via different responses for valid vs invalid email, (2) reset token exposed directly in the API response body, (3) reset token not invalidated after use (replay), (4) password reset link works from a different IP/browser (no binding), (5) no rate limit on the reset request endpoint. These are the standalone recovery-flow broken-auth primitives \u2014 distinct from reset-email host-header poisoning (hunt-host-header) and the full ATO chain (hunt-ato owns password-reset as an ATO path; prove the primitive here, chain it there). Detection: trace the full forgot-password flow from request to token to use; check response diffs between valid/invalid emails; test token replay after consumption. Medium to High (enumeration=Medium, token-reuse=High, account-takeover=Critical when chained to known-email). Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends\u2026",
       "triggers": [
         "hunt-forgot-password",
@@ -1588,7 +1588,7 @@
     {
       "name": "hunt-host-header",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-host-header/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-host-header/SKILL.md",
       "description": "Hunt Host Header Injection \u2014 password reset poisoning \u2192 ATO, web cache poisoning via unkeyed Host/X-Forwarded-Host, routing-based SSRF (Host picks upstream \u2192 cloud metadata/internal services), path-override SSRF/ACL-bypass (X-Original-URL/X-Rewrite-URL), OAuth redirect_uri/issuer poisoning, and absolute-URL link poisoning in emails. High to Critical when it reaches ATO or mass cache poisoning. Built on public Host-header research (PortSwigger 'Practical web cache poisoning' + James Kettle, and the classic password-reset-poisoning class). Use on any forgot-password flow, CDN/reverse-proxy-fronted app, OAuth/OIDC endpoint, or absolute-URL-in-email feature. Gate-first twin: vulnerabilities/header-injection. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-host-header",
@@ -1605,7 +1605,7 @@
     {
       "name": "hunt-html-injection",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-html-injection/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-html-injection/SKILL.md",
       "description": "Hunt HTML Injection \u2014 user-supplied input is rendered as raw HTML in the response without sanitisation, allowing an attacker to inject arbitrary HTML tags (but not necessarily JavaScript). Lower severity than XSS but enables phishing, UI manipulation, and credential harvesting via injected forms. Use when testing text-display surfaces (search results, profile fields, comments, error messages, feedback forms). For markup that executes JavaScript, escalate to hunt-xss. Gate-first twin: vulnerabilities/xss. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-html-injection",
@@ -1622,7 +1622,7 @@
     {
       "name": "hunt-http-smuggling",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-http-smuggling/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-http-smuggling/SKILL.md",
       "description": "Hunt HTTP request smuggling (CL.TE, TE.CL, H2.CL, H2.TE). Cause: front-end proxy and back-end server disagree on where one request ends and the next begins (Content-Length vs Transfer-Encoding header parsing inconsistency). CL.TE: front-end uses CL, back uses TE \u2192 smuggle by sending TE: chunked but with body that fits CL count. TE.CL: opposite. H2.CL: HTTP/2 downgrade, smuggle CL into HTTP/1.1 back-end. Detection tools: Burp HTTP Request Smuggler extension, smuggler.py, h2csmuggler. Confirm: time-delay technique (smuggled GET with 30s timeout) \u2014 if front-end returns slow on next victim request, smuggling works. Validate: cache poisoning chain (smuggle request that gets cached for victim), credential theft (smuggle X-Forwarded-For override that captures next user's cookies), bypass auth (smuggled internal-path request). Real paid examples from major CDN deployments. Use when hunting H1 paid programs running CDN+origin stacks, when targeting load balancer / WAF bypass. Gate-first\u2026",
       "triggers": [
         "hunt-http-smuggling",
@@ -1639,7 +1639,7 @@
     {
       "name": "hunt-idor",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-idor/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-idor/SKILL.md",
       "description": "Hunting skill for idor vulnerabilities. Built from 26 public bug bounty reports. Use when hunting idor on any target. Gate-first twin: vulnerabilities/idor. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-idor",
@@ -1656,7 +1656,7 @@
     {
       "name": "hunt-jwt-crypto",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-jwt-crypto/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-jwt-crypto/SKILL.md",
       "description": "Hunt JWT cryptographic failures \u2014 alg:none signature-stripping and RS256\u2192HS256 key-confusion that let an attacker forge a token for any identity (e.g. an admin) without knowing a secret. Use when the app authenticates with a JSON Web Token (an `eyJ...` Bearer token in the Authorization header, a cookie, or a login response). This skill OWNS JWT signature/crypto forgery (alg:none, key confusion, kid/jku header injection); hunt-ato covers JWT as one ATO path, hunt-auth-bypass covers SSO/SAML token trust, hunt-api-misconfig covers non-crypto JWT handling. Critical when a forged token grants access to another user's data or an admin-only endpoint. Gate-first twin: vulnerabilities/authentication-jwt. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-jwt-crypto",
@@ -1673,7 +1673,7 @@
     {
       "name": "hunt-ldap",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-ldap/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-ldap/SKILL.md",
       "description": "Hunt LDAP Injection and XPath Injection \u2014 authentication bypass, blind char-by-char attribute exfiltration, AD user/group enumeration, XML-store XPath bypass. Covers the LDAP special-character set (* ( ) \\\\ NUL /), search-filter-context vs DN-injection, parenthesis-balancing, AND/OR filter logic, and {SSHA}/{CRYPT} userPassword exfil on non-AD directories. Use when target uses LDAP/AD authentication, corporate SSO with a directory backend, an address-book/people-search API, or XML-based data stores queried with XPath. Gate-first twin: vulnerabilities/query-language-injection. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-ldap",
@@ -1690,7 +1690,7 @@
     {
       "name": "hunt-lfi",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-lfi/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-lfi/SKILL.md",
       "description": "Hunt Local File Inclusion (LFI), Remote File Inclusion (RFI), and Path Traversal \u2014 /etc/passwd read, log poisoning \u2192 RCE, PHP filter-chain RCE (no upload needed), php:// / data:// / zip:// / phar:// wrappers, RFI via allow_url_include, directory traversal read/write/delete. Covers OOB/blind LFI confirmation and false-positive discipline. Use when hunting file-include or path-traversal bugs on any target. Gate-first twin: vulnerabilities/path-traversal-lfi-rfi. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-lfi",
@@ -1707,7 +1707,7 @@
     {
       "name": "hunt-llm-ai",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-llm-ai/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-llm-ai/SKILL.md",
       "description": "Hunt LLM/AI feature bugs \u2014 prompt injection, indirect injection, exfiltration via tool-use/markdown, ASCII smuggling, agentic AI security (OWASP Agentic Apps 2026, ASI01-ASI10). Patterns: direct injection ('ignore previous instructions'), indirect injection via documents/web pages/email the model reads, ASCII smuggling (Unicode Tags block U+E0000-U+E007F, invisible to humans, decoded by the model), tool-use exfiltration (model has fetch/browse tool, attacker injects OOB URL, model exfils chat history/secrets), markdown-image zero-click exfil, system-prompt extraction, IDOR-via-AI (cross-tenant data). Targets: chatbots, RAG, summarizers, agentic copilots, MCP tools. Detection: any LLM-backed endpoint, doc upload triggering AI processing, autonomous agent with tools. Validate: OOB/Collaborator callback for exfil, verbatim-reproducible system-prompt leak (run twice), verifiable cross-tenant leak or RCE. Confabulation is NOT a finding. Use when hunting AI features, chatbots, RAG,\u2026",
       "triggers": [
         "hunt-llm-ai",
@@ -1724,7 +1724,7 @@
     {
       "name": "hunt-mfa-bypass",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-mfa-bypass/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-mfa-bypass/SKILL.md",
       "description": "Hunt MFA / 2FA bypass \u2014 7 distinct patterns. (1) MFA not enforced on sensitive endpoints (password change, email change accept without MFA challenge), (2) MFA-step skip via direct navigation to post-login URL, (3) MFA-token replay (same code accepted twice), (4) brute-force the 6-digit OTP without rate limit (10^6 attempts at server speed), (5) race condition on OTP validation, (6) recovery-code dump via /api/me, (7) backup factor downgrade (SMS factor with no rate limit). Plus the chain: cookie theft + password oracle + no step-up = ATO without MFA challenge. Detection: trace auth flow in Burp, find every state transition, check if MFA is middleware-gated vs per-endpoint, check OTP entropy and rate limit on OTP-validate. Validate: attacker session reaching post-MFA state. Use when hunting auth bypass, MFA flows, chaining primitives toward ATO. Gate-first twin: vulnerabilities/authentication-jwt. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with\u2026",
       "triggers": [
         "hunt-mfa-bypass",
@@ -1741,7 +1741,7 @@
     {
       "name": "hunt-nosqli",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-nosqli/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-nosqli/SKILL.md",
       "description": "Hunt NoSQL Injection \u2014 MongoDB operator injection ($where, $regex, $gt, $ne), CouchDB, Redis command injection, auth bypass via NoSQLi, data dump. Use when target uses MongoDB/Mongoose, CouchDB, Redis, or shows NoSQL error messages. Gate-first twin: vulnerabilities/nosql-injection. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-nosqli",
@@ -1758,7 +1758,7 @@
     {
       "name": "hunt-ntlm-info",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-ntlm-info/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-ntlm-info/SKILL.md",
       "description": "Hunt NTLM/Negotiate information disclosure on internet-reachable IIS/SharePoint/Exchange. Anonymous NTLM Type-2 challenge capture leaks NetBIOS domain, internal DNS forest, computer name, AD timestamp via AV_PAIRS structure. Default Windows-installer hostnames (WIN-XXXXXXXXXXX pattern) signal lazy provisioning. Use when target advertises `WWW-Authenticate: NTLM` or `Negotiate` headers anonymously. Gate-first twin: vulnerabilities/information-disclosure. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-ntlm-info",
@@ -1775,7 +1775,7 @@
     {
       "name": "hunt-oauth",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-oauth/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-oauth/SKILL.md",
       "description": "Hunting skill for oauth vulnerabilities. Built from 19 public bug bounty reports. Use when hunting oauth on any target. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-oauth",
@@ -1790,7 +1790,7 @@
     {
       "name": "hunt-open-redirect",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-open-redirect/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-open-redirect/SKILL.md",
       "description": "Hunt Open Redirect \u2014 all types including low-impact, chained to OAuth token theft \u2192 ATO, phishing chains. URL parameter manipulation, JavaScript redirect, meta refresh, header injection. Use when hunting redirect bugs or building ATO chains. Gate-first twin: vulnerabilities/open-redirect. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-open-redirect",
@@ -1807,7 +1807,7 @@
     {
       "name": "hunt-race-condition",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-race-condition/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-race-condition/SKILL.md",
       "description": "Hunting skill for race condition vulnerabilities. Built from 12 public bug bounty reports including modern HTTP/2 single-packet attack cases (James Kettle DEF CON 2023 \"Smashing the State Machine\"; RyotaK / Flatt Security 10,000-request first-sequence-sync expansion 2024). Covers coupon double-redemption, gift-card double-spend, MFA-OTP-validate race, account-create race, faucet/crypto token double-mint, email-activation race, vote/upvote inflation, password-reset token race, rate-limit bypass via concurrent requests. Use when hunting race conditions, TOCTOU bugs, MFA-bypass-via-timing. Gate-first twin: vulnerabilities/race-conditions. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-race-condition",
@@ -1824,7 +1824,7 @@
     {
       "name": "hunt-rag-vector",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-rag-vector/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-rag-vector/SKILL.md",
       "description": "Hunt vector-store / embedding-layer weaknesses in RAG pipelines (OWASP LLM08 Vector and Embedding Weaknesses) \u2014 persistent corpus poisoning that survives across sessions and users (distinct from one-shot indirect prompt injection, which is owned by hunt-llm-ai), cross-tenant vector-database IDOR (unauthenticated or unscoped queries against Pinecone/Weaviate/Chroma/Milvus/Qdrant/pgvector), source-text/metadata leakage in similarity-search results, and retrieval-hijack via adversarial embedding proximity ('SEO poisoning' for RAG). Targets: any app with a shared knowledge base, document upload feeding a chatbot, or a directly reachable vector-DB port. Validate: a second, clean session/account must inherit a poisoned result, or a cross-tenant artifact must be independently verifiable \u2014 confabulation is not a finding, same bar as hunt-llm-ai. Use when target is RAG-backed, exposes a vector-DB port, or lets users upload documents that other users' queries later retrieve. Gate-first twin:\u2026",
       "triggers": [
         "hunt-rag-vector",
@@ -1841,7 +1841,7 @@
     {
       "name": "hunt-rce",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-rce/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-rce/SKILL.md",
       "description": "Hunting skill for rce vulnerabilities. Built from 67 public bug bounty reports. Use when hunting rce on any target. Gate-first twin: vulnerabilities/rce. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-rce",
@@ -1858,7 +1858,7 @@
     {
       "name": "hunt-saml",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-saml/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-saml/SKILL.md",
       "description": "Hunt SAML / SSO attacks. Patterns: XML Signature Wrapping (XSW) \u2014 modify Assertion while keeping Signature valid by relocating signed element, comment injection in NameID (admin@target.com<!--evil-->@attacker.com \u2192 some parsers see admin@target.com), signature stripping (remove Signature element entirely, server should reject but doesn't), key confusion (signed by attacker's IdP, accepted by SP), audience-restriction not validated, replay attack (same Assertion accepted twice within validity window). Tools: SAML Raider Burp extension, samlmagic, manual XML manipulation. Detection: any /saml endpoint, /Shibboleth.sso, /sso/saml/, Microsoft ADFS endpoints. Validate: account takeover via altered NameID, admin role injection via altered AttributeStatement. Use when hunting SSO flows, when SAML AssertionConsumerService is reachable, when chaining IdP-trust to SP-impersonation. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence\u2026",
       "triggers": [
         "hunt-saml",
@@ -1873,7 +1873,7 @@
     {
       "name": "hunt-session",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-session/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-session/SKILL.md",
       "description": "Hunt Session Management vulnerabilities \u2014 session fixation (no regeneration on login), insufficient invalidation on logout / password-change / email-change, predictable or low-entropy session IDs, JWT-as-session with no exp/revocation, refresh-token rotation/reuse-detection gaps, OAuth/SSO session linkage, device-bound-session (DBSC) downgrade, and cookie attribute issues (Secure/HttpOnly/SameSite/__Host-). Validate with TWO real sessions (attacker A + victim B), body-diff every 200, and OOB confirmation for theft chains. Medium to Critical (fixation\u2192admin hijack, no-invalidation\u2192persistent ATO). Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-session",
@@ -1889,7 +1889,7 @@
     {
       "name": "hunt-source-leak",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-source-leak/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-source-leak/SKILL.md",
       "description": "Hunt source code and build artifact leakage \u2014 JavaScript source maps (.js.map) reconstructing TypeScript/ES6 source, Swagger/OpenAPI JSON endpoint discovery, .env/.git exposure, webpack chunks with hardcoded secrets, robots.txt/security.txt recon, build-info files, asset-manifest.json API route discovery, .DS_Store file listing. Use at the START of every recon session \u2014 these findings often unlock the entire attack surface. Gate-first twin: vulnerabilities/information-disclosure. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-source-leak",
@@ -1906,7 +1906,7 @@
     {
       "name": "hunt-sqli",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-sqli/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-sqli/SKILL.md",
       "description": "Hunting skill for sqli vulnerabilities. Built from 12 public bug bounty reports including modern NoSQL injection (Rocket.Chat CVE-2021-22911 MongoDB $regex, Mongoose ORM CVE-2024-53900 $where bypass), modern ORM raw-fragment SQLi (Django CVE-2024-42005, Sequelize GHSA-wrh9-cjv3-2hpw), second-order SOQL injection (HackerOne Salesforce), time-based blind SQLi in GraphQL resolvers, and SQLi on OIDC-proxy backends. Use when hunting SQLi on any target. Dedicated NoSQL operator injection (MongoDB/CouchDB $where/$regex/$ne) is owned by hunt-nosqli \u2014 NoSQL appears here only as adjacent ORM/WAF context. Gate-first twin: vulnerabilities/sql-injection. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-sqli",
@@ -1923,7 +1923,7 @@
     {
       "name": "hunt-ssrf",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-ssrf/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-ssrf/SKILL.md",
       "description": "Hunting skill for ssrf vulnerabilities. Built from 15 public bug bounty reports including AWS metadata SSRF (HackerOne $25k Analytics PDF, Shopify Exchange $25k, Capital One 106M-record breach, Dropbox/HelloSign $4,913), GCP metadata SSRF (Snapchat $4k), Azure IMDS SSRF (Azure DevOps $15k chain, ChatGPT Custom Actions MSRC), DNS rebinding SSRF (Concrete CMS, GitLab UrlBlocker), gopher-protocol-to-Redis-RCE (Yahoo Mail $15k), link-preview SSRF (Reddit Matrix $6k), and headless-browser PDF-generator SSRF chains. Use when hunting SSRF on any target \u2014 OOB Collaborator confirmation mandatory for blind cases. Gate-first twin: vulnerabilities/ssrf. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-ssrf",
@@ -1940,7 +1940,7 @@
     {
       "name": "hunt-ssti",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-ssti/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-ssti/SKILL.md",
       "description": "Hunt server-side template injection (SSTI) across Jinja2 (Flask/Django), Twig (Symfony), Freemarker (Java), ERB (Rails), Spring, Velocity, Mako, Thymeleaf, Smarty. Detection probes use double-curly and dollar-curly math expressions evaluated server-side. Once an engine is fingerprinted, escalate to RCE via the engine-specific class-walker, callback-registrar, or Execute-utility patterns documented in disclosed reports. Detection patterns: error messages reveal engine, blank or numeric eval reveals expression mode. Targets: email templates, PDF/report generators, CMS preview features, error pages with user input. Use when hunting RCE via template rendering, when content shows engine fingerprints, when finding endpoints that compose strings with user input before render. Gate-first twin: vulnerabilities/ssti. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-ssti",
@@ -1957,7 +1957,7 @@
     {
       "name": "hunt-subdomain",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-subdomain/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-subdomain/SKILL.md",
       "description": "Hunting skill for subdomain takeover vulnerabilities. Includes modern provider fingerprints \u2014 Microsoft Azure DevOps `cloudapp.azure.com` regional-pool re-issue (1-click OAuth ATO via wildcard `reply_to`, Binary Security), Zendesk help-desk takeover \u2192 email interception \u2192 password reset chain (0xprial writeup), Vercel `cname.vercel-dns.com` deleted-project takeover, plus general Fastly CDN service re-attach and S3 dangling-bucket cookie-scope techniques. Use when hunting subdomain takeover \u2014 emphasis on ATO-chain primitives (OAuth `redirect_uri`, cookie-domain, email DNS). Gate-first twin: vulnerabilities/subdomain-takeover. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-subdomain",
@@ -1974,7 +1974,7 @@
     {
       "name": "hunt-xss",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-xss/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-xss/SKILL.md",
       "description": "Hunting skill for xss vulnerabilities. Built from 174 public bug bounty reports. Use when hunting xss on any target. For markup injection that reflects raw HTML but does NOT execute JavaScript (no `<script>`/event-handler execution), see hunt-html-injection \u2014 escalate here once script execution is possible. Gate-first twin: vulnerabilities/xss. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-xss",
@@ -1991,7 +1991,7 @@
     {
       "name": "hunt-xxe",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/hunt-xxe/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/hunt-xxe/SKILL.md",
       "description": "Hunting skill for xxe vulnerabilities. Built from 10 public bug bounty reports including SVG-upload XXE, Office-doc (PPTX/DOCX) XXE, SOAP XXE, SAML AssertionConsumer XXE, blind OOB XXE via DTD callback, parameter-entity XXE, XXE-to-LFI, XXE-to-SSRF, and XXE-to-RCE chains (Adobe Commerce CosmicSting CVE-2024-34102). Use when hunting XXE on any target \u2014 emphasis on OOB-Or-It-Didn't-Happen Gate for blind cases. Gate-first twin: vulnerabilities/xxe. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the class proof gate (two arms, control, replay, packet).",
       "triggers": [
         "hunt-xxe",
@@ -2008,7 +2008,7 @@
     {
       "name": "idor",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/idor/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/idor/SKILL.md",
       "description": "IDOR/BOLA testing for object-level authorization failures and cross-account data access Also covers: bola, object reference, cross tenant, insecure direct object reference, authorization. Ends with a class-specific proof gate: what CONFIRMED must show, the control that isolates the cause, and the reasons the hypothesis dies.",
       "triggers": [
         "bola",
@@ -2025,7 +2025,7 @@
     {
       "name": "information-disclosure",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/information-disclosure/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/information-disclosure/SKILL.md",
       "description": "Information disclosure testing covering error messages, debug endpoints, metadata leakage, and source exposure Also covers: data leak, pii exposure, debug endpoint, git exposure, backup file. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "information disclosure",
@@ -2043,7 +2043,7 @@
     {
       "name": "insecure-deserialization",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/insecure-deserialization/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/insecure-deserialization/SKILL.md",
       "description": "Insecure deserialization testing for Java, Python, PHP, .NET, Ruby, and Node.js covering gadget chains, type confusion, and safe validation Also covers: deserialization, gadget chain, pickle, java serialization. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "insecure deserialization",
@@ -2060,7 +2060,7 @@
     {
       "name": "insecure-file-uploads",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/insecure-file-uploads/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/insecure-file-uploads/SKILL.md",
       "description": "File upload security testing covering extension bypass, content-type manipulation, and path traversal Also covers: file upload, webshell, svg upload, content type bypass. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "insecure file uploads",
@@ -2077,7 +2077,7 @@
     {
       "name": "llm-prompt-injection",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/llm-prompt-injection/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/llm-prompt-injection/SKILL.md",
       "description": "Deep testing for OWASP LLM01:2026 prompt injection in LLM, RAG, multimodal, memory, and tool-using applications, including direct/indirect injection, jailbreaks, instruction smuggling, and downstream impact validation. Use llm_applications for full OWASP 2026 LLM01-LLM10 coverage. Also covers: prompt injection, indirect injection, rag poisoning, llm security. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "llm prompt injection",
@@ -2094,7 +2094,7 @@
     {
       "name": "mass-assignment",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/mass-assignment/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/mass-assignment/SKILL.md",
       "description": "Mass assignment testing for unauthorized field binding and privilege escalation via API parameters Also covers: overposting, autobinding, role parameter, privilege field. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "mass assignment",
@@ -2111,7 +2111,7 @@
     {
       "name": "nosql-injection",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/nosql-injection/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/nosql-injection/SKILL.md",
       "description": "NoSQL injection testing covering MongoDB operator injection, authentication bypass, blind extraction, GraphQL variable injection, and Redis/DynamoDB/Elasticsearch/Neo4j-specific attack surfaces Also covers: mongo injection, operator injection, nosql. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "nosql injection",
@@ -2127,7 +2127,7 @@
     {
       "name": "open-redirect",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/open-redirect/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/open-redirect/SKILL.md",
       "description": "Open redirect testing for phishing pivots, OAuth token theft, and allowlist bypass Also covers: redirect, location header, url parameter. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "open redirect",
@@ -2143,7 +2143,7 @@
     {
       "name": "path-traversal-lfi-rfi",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/path-traversal-lfi-rfi/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/path-traversal-lfi-rfi/SKILL.md",
       "description": "Path traversal and file inclusion testing for local/remote file access and code execution Also covers: lfi, rfi, directory traversal, file read, include. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "path traversal lfi rfi",
@@ -2161,7 +2161,7 @@
     {
       "name": "prototype-pollution",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/prototype-pollution/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/prototype-pollution/SKILL.md",
       "description": "Client and server prototype pollution testing covering JavaScript object merge bugs, Node.js RCE chains, and filter bypasses Also covers: proto pollution, proto pollution, constructor prototype. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "prototype pollution",
@@ -2176,7 +2176,7 @@
     {
       "name": "query-language-injection",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/query-language-injection/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/query-language-injection/SKILL.md",
       "description": "Query-language injection testing for scalar search, filter, selector, and authorization inputs compiled into JSONPath, JMESPath, OData, Lucene, LDAP, Cypher, XPath, or similar expressions. Requires a per-sink four-cell balanced true/false matrix before generic spraying or no-issue closure Also covers: ldap injection, graphql injection, orm injection, xpath. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "query language injection",
@@ -2193,7 +2193,7 @@
     {
       "name": "race-conditions",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/race-conditions/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/race-conditions/SKILL.md",
       "description": "Race condition testing for TOCTOU bugs, double-spend, and concurrent state manipulation Also covers: race, toctou, double spend, concurrency, idempotency. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "race conditions",
@@ -2211,7 +2211,7 @@
     {
       "name": "rce",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/rce/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/rce/SKILL.md",
       "description": "RCE testing covering command injection, deserialization, template injection, and code evaluation Also covers: remote code execution, command injection, code exec. Ends with a class-specific proof gate: what CONFIRMED must show, the control that isolates the cause, and the reasons the hypothesis dies.",
       "triggers": [
         "remote code execution",
@@ -2226,7 +2226,7 @@
     {
       "name": "semantic-confusion",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/semantic-confusion/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/semantic-confusion/SKILL.md",
       "description": "Cross-component semantic confusion testing for parser differentials, normalization mismatches, email and IDNA identity drift, overloaded fields, lifecycle state drift, internal redirects, protocol translation, and validator-to-sink inconsistencies Also covers: parser differential, normalization mismatch, type confusion. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "semantic confusion",
@@ -2242,7 +2242,7 @@
     {
       "name": "sql-injection",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/sql-injection/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/sql-injection/SKILL.md",
       "description": "SQL injection testing covering union, blind, error-based, and ORM bypass techniques Also covers: sqli, sql, union select, blind injection. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "sql injection",
@@ -2259,7 +2259,7 @@
     {
       "name": "ssrf",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/ssrf/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/ssrf/SKILL.md",
       "description": "SSRF testing for cloud metadata access, internal service discovery, and protocol smuggling Also covers: server side request forgery, metadata endpoint, internal request, imds. Ends with a class-specific proof gate: what CONFIRMED must show, the control that isolates the cause, and the reasons the hypothesis dies.",
       "triggers": [
         "server side request forgery",
@@ -2275,7 +2275,7 @@
     {
       "name": "ssti",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/ssti/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/ssti/SKILL.md",
       "description": "Server-side template injection across Jinja / Mako / Velocity / Freemarker / Thymeleaf / Twig / Handlebars / EJS / ERB with engine fingerprinting, sandbox escape, and RCE gadget chains Also covers: template injection, jinja, twig, freemarker. Ends with a class-specific proof gate: what CONFIRMED must show, the control that isolates the cause, and the reasons the hypothesis dies.",
       "triggers": [
         "template injection",
@@ -2291,7 +2291,7 @@
     {
       "name": "subdomain-takeover",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/subdomain-takeover/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/subdomain-takeover/SKILL.md",
       "description": "Subdomain takeover testing for dangling DNS records and unclaimed cloud resources Also covers: dangling cname, takeover, unclaimed bucket. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "subdomain takeover",
@@ -2307,7 +2307,7 @@
     {
       "name": "weak-password-detection",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/weak-password-detection/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/weak-password-detection/SKILL.md",
       "description": "Weak password detection, credential stuffing, and brute-force testing using common passwords, system-generated credentials, and HTTP fuzzing / NSE brute-force tooling Also covers: brute force, password policy, rate limit, user enumeration. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "weak password detection",
@@ -2324,7 +2324,7 @@
     {
       "name": "xss",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/xss/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/xss/SKILL.md",
       "description": "XSS and HTML injection testing covering reflected, stored, DOM-based, and normalization-dependent vectors Also covers: cross site scripting, reflected xss, stored xss, dom xss, html injection. Ends with a class-specific proof gate: what CONFIRMED must show, the control that isolates the cause, and the reasons the hypothesis dies.",
       "triggers": [
         "cross site scripting",
@@ -2341,7 +2341,7 @@
     {
       "name": "xxe",
       "category": "vulnerabilities",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/vulnerabilities/xxe/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/vulnerabilities/xxe/SKILL.md",
       "description": "XXE testing for external entity injection, file disclosure, and SSRF via XML parsers Also covers: xml external entity, entity expansion, xml parser. Ends with a class-specific proof gate: what CONFIRMED must show, the control that isolates the cause, and the reasons the hypothesis dies.",
       "triggers": [
         "xml external entity",
@@ -2356,7 +2356,7 @@
     {
       "name": "meme-coin-audit",
       "category": "web3",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/web3/meme-coin-audit/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/web3/meme-coin-audit/SKILL.md",
       "description": "Meme coin and token security audit \u2014 rug pull detection (honeypot, hidden mint, fee manipulation, LP lock bypass), Solana SPL token analysis (freeze authority, mint authority, metadata mutability), Token-2022 extension risks (transfer hooks, permanent delegate), DEX liquidity pool attacks (sandwich amplification, LP drain, bonding curve exploits), pump.fun/Raydium/Jupiter integration risks, and real exploit examples from 2024-2025. Use for any token audit, rug pull assessment, meme coin security review, or pre-investment due diligence. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "meme-coin-audit",
@@ -2372,7 +2372,7 @@
     {
       "name": "web3-audit",
       "category": "web3",
-      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-skills/skills/web3/web3-audit/SKILL.md",
+      "path": "/home/light/Downloads/work/Personal/hacker/pentest/kestrel-hunt/kestrel-skills/skills/web3/web3-audit/SKILL.md",
       "description": "Smart contract security audit \u2014 10 DeFi bug classes (accounting desync, access control, incomplete path, off-by-one, oracle, ERC4626, reentrancy, flash loan, signature replay, proxy), pre-dive kill signals (TVL < $500K etc), Foundry PoC template, grep patterns for each class, and real Immunefi paid examples. Use for any Solidity/Rust contract audit or when deciding whether a DeFi target is worth hunting. Tradecraft detail: payload tables, bypass patterns, disclosed-report chains. Ends with the four-step evidence gate (two arms, control, replay, packet).",
       "triggers": [
         "web3-audit",

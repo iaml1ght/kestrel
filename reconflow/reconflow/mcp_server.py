@@ -21,14 +21,15 @@ from pathlib import Path
 from typing import Any, BinaryIO
 
 from .bridge import verify_exchange_evidence
-from .core import ConfigError, load_config
-from .digest import build_morning_digest, render_morning_markdown
+from .core import ConfigError, ScopeError, load_config
+from .digest import _run_kestrel_packet_check, build_morning_digest, render_morning_markdown
 from .scope_import import approve_scope_file, import_csv_to_session
 
 SERVER_NAME = "kestrel-mcp"
 SERVER_VERSION = "1.0.0"
 DEFAULT_PROTOCOL = "2024-11-05"
 _SUPPORTED_PROTOCOLS = {"2024-11-05", "2025-03-26", "2025-06-18"}
+MAX_RPC_BYTES = 16 * 1024 * 1024
 
 
 def _safe_session_name(name: str) -> str:
@@ -282,6 +283,145 @@ class KestrelMCPServer:
                     "required": ["action"],
                 },
             },
+            {
+                "name": "canary_check",
+                "description": "Replay one authenticated GET with a stored account and classify whether the session is still alive (scope-gated; never logs secrets).",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "session": {"type": "string", "description": "Target session name"},
+                        "slot": {"type": "string", "description": "Account slot in the vault"},
+                        "url": {"type": "string", "description": "Authenticated URL to probe"},
+                        "proxy": {"type": "string", "description": "Gatekeeper proxy URL"},
+                    },
+                    "required": ["session", "slot", "url"],
+                },
+            },
+            {
+                "name": "auth_run",
+                "description": "Run a JSON auth profile (register/login/ensure/resume) through the gatekeeper, with HITL CAPTCHA queue support.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "session": {"type": "string"},
+                        "profile": {"type": "string", "description": "Profile filename inside the session directory"},
+                        "base_url": {"type": "string"},
+                        "action": {"type": "string", "enum": ["run", "register", "login", "ensure", "resume"], "default": "run"},
+                        "slot": {"type": "string", "default": "primary"},
+                        "slots": {"type": "array", "items": {"type": "string"}},
+                        "request_id": {"type": "string"},
+                        "answer": {"type": "string"},
+                        "proxy": {"type": "string"},
+                        "mail_file_dir": {"type": "string", "description": "Optional offline .eml directory inside the session"},
+                    },
+                    "required": ["session", "profile", "base_url"],
+                },
+            },
+            {
+                "name": "oob_probe",
+                "description": "Register an Interactsh OAST payload and optionally poll for callbacks (SSRF/blind injection confirmation).",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "server": {"type": "string", "default": "https://oast.pro"},
+                        "token": {"type": "string", "description": "Optional fixed token"},
+                        "poll": {"type": "boolean", "default": False},
+                        "timeout": {"type": "number", "default": 30},
+                    },
+                },
+            },
+            {
+                "name": "verify_candidate",
+                "description": "Run a registered fail-closed confirmer (authz, BOLA write, SQLi, SSTI, LFI) over supplied arms and return PASS/FAIL/INCONCLUSIVE.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "confirmer": {"type": "string"},
+                        "arms": {"type": "object", "description": "Map of arm name to {status, body, headers, error}"},
+                        "kwargs": {"type": "object"},
+                    },
+                    "required": ["confirmer", "arms"],
+                },
+            },
+            {
+                "name": "scoped_tool_plan",
+                "description": "Build a validated nmap/ffuf command or validate a Burp/Caido request against scope plus gatekeeper proxy policy. Never executes.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "session": {"type": "string"},
+                        "adapter": {"type": "string", "enum": ["nmap", "ffuf", "validate"]},
+                        "proxy": {"type": "string"},
+                        "options": {"type": "object", "description": "Adapter options (target, ports, url, wordlist, method...)"},
+                    },
+                    "required": ["session", "adapter", "options"],
+                },
+            },
+            {
+                "name": "hunt_plan",
+                "description": "Rank low-cost, in-scope web chain hypotheses (IDOR/ATO, OAuth redirect, SSRF, JWT, XSS, secrets, cache, race, takeover) from a session's ranked surfaces and proxy exchanges. Writes hunt-plan.json/.md unless write=false.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "session": {"type": "string", "description": "Target session name (or 'lab')"},
+                        "top": {"type": "integer", "default": 12},
+                        "write": {"type": "boolean", "default": True},
+                    },
+                    "required": ["session"],
+                },
+            },
+            {
+                "name": "report_sarif",
+                "description": "Export session packets as SARIF 2.1.0 for CI code scanning. Evidence verification is on by default and refuted packets stay out unless include_refuted=true.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "session": {"type": "string", "description": "Target session name"},
+                        "out": {"type": "string", "description": "Output path (default: <session>/sarif.json)"},
+                        "include_refuted": {"type": "boolean", "default": False},
+                        "verify": {"type": "boolean", "default": True},
+                    },
+                    "required": ["session"],
+                },
+            },
+            {
+                "name": "import_recon",
+                "description": "Merge nmap XML and/or ffuf JSON output into a session's priority-ranking.json and coverage.json. Every surface is scope-checked against the session's scope.toml.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "session": {"type": "string"},
+                        "nmap_path": {"type": "string", "description": "nmap XML path (relative paths resolve inside the session)"},
+                        "ffuf_path": {"type": "string", "description": "ffuf JSON path (relative paths resolve inside the session)"},
+                    },
+                    "required": ["session"],
+                },
+            },
+            {
+                "name": "intercept_history",
+                "description": "Import a Burp XML/HAR/generic JSON/raw HTTP capture, or connect to an operator-supplied Burp/Caido MCP server, list its history tools, and pull proxy exchanges into the session's 0600 exchanges.jsonl. The MCP command is executed locally as given.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "session": {"type": "string"},
+                        "action": {"type": "string", "enum": ["tools", "pull", "import"], "default": "tools"},
+                        "input": {"type": "string", "description": "Capture path for action=import (relative to session)"},
+                        "mcp_command": {"type": "array", "items": {"type": "string"}, "description": "MCP stdio command, e.g. ['burp-mcp', '--stdio']"},
+                        "mcp_url": {"type": "string", "description": "MCP HTTP endpoint (alternative to mcp_command)"},
+                        "headers": {"type": "object", "additionalProperties": {"type": "string"}},
+                        "framing": {"type": "string", "enum": ["line", "content-length"], "default": "line"},
+                        "timeout": {"type": "number", "default": 20},
+                        "tool": {"type": "string", "description": "History tool name; auto-detected when omitted"},
+                        "arguments": {"type": "object", "description": "Tool arguments (e.g. pagination/filter)"},
+                        "cursor_arg": {"type": "string", "default": "cursor"},
+                        "max_records": {"type": "integer", "default": 5000},
+                        "max_pages": {"type": "integer", "default": 20},
+                        "out": {"type": "string", "description": "Output JSONL (default: <session>/exchanges.jsonl)"},
+                        "replace": {"type": "boolean", "default": False},
+                    },
+                    "required": ["session", "action"],
+                },
+            },
         ]
 
     # --- Tool implementations ---
@@ -378,20 +518,21 @@ class KestrelMCPServer:
             exchange_log=exchange_log if exchange_log.is_file() else None,
         )
 
+        strict = bool(args.get("strict", False))
         kestrel_ok: bool | None = None
         kestrel_output = "kestrel binary not configured"
-        if self.kestrel_bin and self.kestrel_bin.is_file():
-            proc = subprocess.run(
-                [str(self.kestrel_bin), "packet", "check", str(candidate)],
-                capture_output=True,
-                text=True,
-                timeout=20,
-                check=False,
+        kestrel_status = "SKIPPED_NO_BIN"
+        if self.kestrel_bin is not None:
+            kestrel_ok, kestrel_output = _run_kestrel_packet_check(
+                self.kestrel_bin, candidate, packet_data=packet_data
             )
-            kestrel_ok = proc.returncode == 0
-            kestrel_output = (proc.stdout or proc.stderr or "").strip()
+            kestrel_status = "PASS" if kestrel_ok else "FAIL"
+        elif strict:
+            kestrel_ok = False
+            kestrel_output = "INCONCLUSIVE: kestrel validator not configured (strict=True)"
+            kestrel_status = "FAIL"
 
-        overall_pass = bool(ex_ok and (kestrel_ok is not False))
+        overall_pass = bool(ex_ok and (kestrel_ok is True if (strict or self.kestrel_bin is not None) else True))
         return {
             "packet": str(candidate),
             "verdict": packet_data.get("verdict"),
@@ -399,6 +540,7 @@ class KestrelMCPServer:
             "verify_packet_pass": ex_ok,
             "verify_packet_problems": ex_problems,
             "kestrel_check_pass": kestrel_ok,
+            "kestrel_check_status": kestrel_status,
             "kestrel_check_output": kestrel_output,
         }
 
@@ -487,6 +629,307 @@ class KestrelMCPServer:
             return self.hive.delete_routine(routine_id)
         raise ValueError(f"unknown routine action: {action!r}")
 
+
+    def _session_file(self, session_dir: Path, raw: str) -> Path:
+        candidate = (session_dir / raw).resolve()
+        if candidate != session_dir and session_dir not in candidate.parents:
+            raise ValueError(f"path escapes the session directory: {raw!r}")
+        return candidate
+
+    def _tool_canary_check(self, args: dict[str, Any]) -> dict[str, Any]:
+        from .accounts import AccountStore, AuthCanary
+
+        session_dir = self.resolve_session_dir(str(args.get("session") or ""))
+        cfg = load_config(session_dir / "scope.toml")
+        url = str(args.get("url") or "").strip()
+        if not url:
+            raise ValueError("url is required")
+        cfg.scope.check_url(url)
+        store = AccountStore(args.get("store") or "~/.kestrel/accounts.json")
+        account = store.get(str(args.get("slot") or ""))
+        if account is None:
+            raise ValueError("account slot not found in the vault")
+        canary = AuthCanary(
+            cfg.scope,
+            proxy=str(args.get("proxy") or "") or None,
+            timeout=cfg.run.timeout,
+            user_agent=cfg.run.user_agent,
+        )
+        return canary.check(account, url).as_dict()
+
+    def _tool_auth_run(self, args: dict[str, Any]) -> Any:
+        from .accounts import AccountStore
+        from .authflow import AuthProfile, AuthRunner, HitlQueue
+        from .mailbox import FileMailSource, MailPoller
+
+        session_dir = self.resolve_session_dir(str(args.get("session") or ""))
+        cfg = load_config(session_dir / "scope.toml")
+        base_url = str(args.get("base_url") or "").strip()
+        if not base_url:
+            raise ValueError("base_url is required")
+        cfg.scope.check_url(base_url)
+        profile_path = self._session_file(session_dir, str(args.get("profile") or ""))
+        if not profile_path.is_file():
+            raise ValueError(f"auth profile not found: {profile_path}")
+        profile = AuthProfile.load(profile_path)
+        store = AccountStore("~/.kestrel/accounts.json")
+        hitl = HitlQueue("~/.kestrel/hitl-queue.json")
+        mail = None
+        mail_source = None
+        raw_mail = str(args.get("mail_file_dir") or "").strip()
+        if raw_mail:
+            mail_dir = self._session_file(session_dir, raw_mail)
+            mail_source = FileMailSource(mail_dir)
+            mail = MailPoller(mail_source, timeout=180.0)
+        runner = AuthRunner(
+            profile,
+            cfg.scope,
+            store,
+            proxy=str(args.get("proxy") or "") or None,
+            hitl=hitl,
+            mail=mail,
+            timeout=cfg.run.timeout,
+            user_agent=cfg.run.user_agent,
+        )
+        action = str(args.get("action") or "run").lower()
+        try:
+            if action == "ensure":
+                slots = args.get("slots") or [str(args.get("slot") or "primary")]
+                return [row.as_dict() for row in runner.ensure([str(s) for s in slots], base_url)]
+            if action == "resume":
+                request_id = str(args.get("request_id") or "")
+                if not request_id:
+                    raise ValueError("request_id is required for resume")
+                return runner.resume(request_id, base_url, answer=str(args.get("answer") or "")).as_dict()
+            slot = str(args.get("slot") or "primary")
+            if action == "register":
+                return runner.register(slot, base_url, captcha_answer=str(args.get("answer") or "")).as_dict()
+            if action == "login":
+                return runner.login(slot, base_url, captcha_answer=str(args.get("answer") or "")).as_dict()
+            if action == "run":
+                return runner.run(slot, base_url, captcha_answer=str(args.get("answer") or "")).as_dict()
+            raise ValueError(f"unknown auth action: {action!r}")
+        finally:
+            if mail_source is not None:
+                try:
+                    mail_source.close()
+                except Exception:
+                    pass
+
+    def _tool_oob_probe(self, args: dict[str, Any]) -> dict[str, Any]:
+        import time
+
+        from .oob import InteractshClient, OobError, new_token
+
+        server = str(args.get("server") or "https://oast.pro")
+        token = str(args.get("token") or "") or new_token()
+        client = None
+        try:
+            client = InteractshClient(server)
+            client.register()
+            result: dict[str, Any] = {"domain": client.domain, "payload": client.payload(token), "token": token}
+            if not bool(args.get("poll", False)):
+                return result
+            deadline = time.monotonic() + min(120.0, max(1.0, float(args.get("timeout") or 30)))
+            while time.monotonic() < deadline:
+                events = client.poll()
+                if events:
+                    result["events"] = events
+                    return result
+                time.sleep(2.0)
+            result["events"] = []
+            result["timed_out"] = True
+            return result
+        except OobError as exc:
+            raise ValueError(f"oob error: {exc}") from exc
+        finally:
+            if client is not None:
+                try:
+                    client.close()
+                except Exception:
+                    pass
+
+    def _tool_verify_candidate(self, args: dict[str, Any]) -> dict[str, Any]:
+        from .confirmers import Arm, confirm
+
+        name = str(args.get("confirmer") or "").strip()
+        arms = args.get("arms")
+        kwargs = args.get("kwargs") or {}
+        if not name or not isinstance(arms, dict) or not isinstance(kwargs, dict):
+            raise ValueError("confirmer, arms and kwargs are required")
+        try:
+            return confirm(name, {key: Arm.from_dict(value) for key, value in arms.items()}, **kwargs).as_dict()
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError(f"confirmer error: {exc}") from exc
+
+    def _tool_scoped_tool_plan(self, args: dict[str, Any]) -> dict[str, Any]:
+        from .scope_tools import FfufOptions, NmapOptions, build_ffuf, build_nmap, validate_request
+
+        session_dir = self.resolve_session_dir(str(args.get("session") or ""))
+        cfg = load_config(session_dir / "scope.toml")
+        options = args.get("options") or {}
+        if not isinstance(options, dict):
+            raise ValueError("options must be an object")
+        adapter = str(args.get("adapter") or "").lower()
+        proxy = str(args.get("proxy") or "") or None
+        evidence_dir = session_dir / "tool-evidence"
+        if adapter == "nmap":
+            command = build_nmap(
+                cfg,
+                NmapOptions(
+                    target=str(options.get("target") or ""),
+                    ports=str(options.get("ports") or "top-1000"),
+                    service_detection=bool(options.get("service_detection", False)),
+                    scripts=tuple(str(s) for s in (options.get("scripts") or [])),
+                    timing=int(options.get("timing") or 3),
+                    output=str(options.get("output") or "nmap.xml"),
+                    allow_direct=bool(options.get("allow_direct", False)),
+                ),
+                proxy=proxy,
+                evidence_dir=evidence_dir,
+            )
+            return command.as_dict()
+        if adapter == "ffuf":
+            if not proxy:
+                raise ValueError("ffuf requires proxy")
+            command = build_ffuf(
+                cfg,
+                FfufOptions(
+                    url=str(options.get("url") or ""),
+                    wordlist=str(options.get("wordlist") or ""),
+                    method=str(options.get("method") or "GET"),
+                    body=str(options.get("body") or ""),
+                    rate=int(options.get("rate") or 50),
+                    threads=int(options.get("threads") or 10),
+                    timeout=int(options.get("timeout") or 10),
+                    match_codes=str(options.get("match_codes") or ""),
+                    output=str(options.get("output") or "ffuf.json"),
+                ),
+                proxy=proxy,
+                evidence_dir=evidence_dir,
+            )
+            return command.as_dict()
+        if adapter == "validate":
+            decision = validate_request(
+                cfg,
+                str(options.get("method") or "GET"),
+                str(options.get("url") or ""),
+                proxy=proxy,
+                require_proxy=bool(options.get("require_proxy", True)),
+            )
+            return decision.as_dict()
+        raise ValueError(f"unknown adapter: {adapter!r}")
+
+    def _tool_hunt_plan(self, args: dict[str, Any]) -> dict[str, Any]:
+        from .chains import plan_from_session
+
+        session_dir = self.resolve_session_dir(str(args.get("session") or ""))
+        cfg = load_config(session_dir / "scope.toml") if (session_dir / "scope.toml").is_file() else None
+        return plan_from_session(
+            session_dir,
+            config=cfg,
+            top=int(args.get("top") or 12),
+            write=bool(args.get("write", True)),
+        )
+
+    def _tool_report_sarif(self, args: dict[str, Any]) -> dict[str, Any]:
+        from .sarif import export_session_sarif
+
+        session_dir = self.resolve_session_dir(str(args.get("session") or ""))
+        destination = Path(str(args.get("out") or session_dir / "sarif.json")).expanduser()
+        result = export_session_sarif(
+            session_dir,
+            destination,
+            include_refuted=bool(args.get("include_refuted", False)),
+            verify=bool(args.get("verify", True)),
+            exchange_log=session_dir / "exchanges.jsonl",
+        )
+        return {
+            "path": str(destination),
+            "exported": result.exported,
+            "skipped": result.skipped,
+            "notifications": result.notifications,
+        }
+
+    def _tool_import_recon(self, args: dict[str, Any]) -> dict[str, Any]:
+        from .recon_import import import_recon
+
+        session_dir = self.resolve_session_dir(str(args.get("session") or ""))
+        if not args.get("nmap_path") and not args.get("ffuf_path"):
+            raise ValueError("pass nmap_path and/or ffuf_path")
+        cfg = load_config(session_dir / "scope.toml") if (session_dir / "scope.toml").is_file() else None
+        return import_recon(
+            session_dir,
+            config=cfg,
+            nmap=self._session_path(session_dir, args.get("nmap_path")),
+            ffuf=self._session_path(session_dir, args.get("ffuf_path")),
+            kestrel_bin=self.kestrel_bin,
+        )
+
+    def _tool_intercept_history(self, args: dict[str, Any]) -> dict[str, Any]:
+        from .intercept import (
+            discover_history_tools,
+            import_to_session,
+            pull_history,
+            write_exchanges,
+        )
+        from .mcp_client import open_client
+
+        session_dir = self.resolve_session_dir(str(args.get("session") or ""))
+        action = str(args.get("action") or "tools").lower()
+        if action == "import":
+            source = self._session_path(session_dir, args.get("input"))
+            if not source:
+                raise ValueError("input is required for action=import")
+            return import_to_session(session_dir, source, append=not bool(args.get("replace", False)))
+        command = args.get("mcp_command") or None
+        url = str(args.get("mcp_url") or "")
+        if bool(command) == bool(url):
+            raise ValueError("pass exactly one of mcp_command or mcp_url")
+        if command is not None:
+            if not isinstance(command, list) or not all(isinstance(part, str) and part for part in command):
+                raise ValueError("mcp_command must be a non-empty array of strings")
+            first = Path(command[0]).name.lower()
+            if first in {"sh", "bash", "zsh", "cmd", "cmd.exe", "powershell", "pwsh"}:
+                raise ValueError("mcp_command must invoke an MCP server, not a shell")
+        headers = args.get("headers") or {}
+        if not isinstance(headers, dict):
+            raise ValueError("headers must be an object")
+        kwargs: dict[str, Any] = {
+            "command": command,
+            "url": url,
+            "headers": {str(key): str(value) for key, value in headers.items()},
+            "timeout": float(args.get("timeout") or 20.0),
+            "framing": str(args.get("framing") or "line"),
+        }
+        if kwargs["framing"] not in ("line", "content-length"):
+            raise ValueError("framing must be 'line' or 'content-length'")
+        with open_client(**kwargs) as client:
+            if action == "tools":
+                return {"tools": [tool.as_dict() for tool in discover_history_tools(client)]}
+            if action != "pull":
+                raise ValueError(f"unknown action: {action!r}")
+            result = pull_history(
+                client,
+                tool=str(args.get("tool") or ""),
+                arguments=args.get("arguments") if isinstance(args.get("arguments"), dict) else {},
+                cursor_arg=str(args.get("cursor_arg") or "cursor"),
+                max_records=int(args.get("max_records") or 5000),
+                max_pages=int(args.get("max_pages") or 20),
+            )
+        destination = Path(str(args.get("out") or session_dir / "exchanges.jsonl")).expanduser()
+        written = write_exchanges(destination, result.records, append=not bool(args.get("replace", False)))
+        return {**result.as_dict(), **written, "session": str(session_dir)}
+
+    @staticmethod
+    def _session_path(session_dir: Path, raw: Any) -> str | None:
+        if raw in (None, ""):
+            return None
+        candidate = Path(str(raw)).expanduser()
+        if not candidate.is_absolute():
+            candidate = session_dir / candidate
+        return str(candidate)
+
     def call_tool(self, name: str, arguments: dict[str, Any] | None) -> tuple[str, bool]:
         dispatch = {
             "list_sessions": self._tool_list_sessions,
@@ -500,13 +943,22 @@ class KestrelMCPServer:
             "hive_task_detail": self._tool_hive_task_detail,
             "hive_decide_approval": self._tool_hive_decide_approval,
             "hive_manage_routine": self._tool_hive_manage_routine,
+            "canary_check": self._tool_canary_check,
+            "auth_run": self._tool_auth_run,
+            "oob_probe": self._tool_oob_probe,
+            "verify_candidate": self._tool_verify_candidate,
+            "scoped_tool_plan": self._tool_scoped_tool_plan,
+            "hunt_plan": self._tool_hunt_plan,
+            "report_sarif": self._tool_report_sarif,
+            "import_recon": self._tool_import_recon,
+            "intercept_history": self._tool_intercept_history,
         }
         handler = dispatch.get(name)
         if handler is None:
             return f"unknown tool: {name}", True
         try:
             result = handler(arguments or {})
-        except (ValueError, ConfigError, RuntimeError, OSError) as exc:
+        except (ValueError, ConfigError, ScopeError, RuntimeError, OSError) as exc:
             return f"ERROR: {exc}", True
         if isinstance(result, str):
             return result, False
@@ -570,20 +1022,29 @@ class KestrelMCPServer:
 def _read_message(stream: BinaryIO) -> tuple[dict[str, Any] | None, str]:
     """Read either a Content-Length framed or newline-delimited JSON-RPC message."""
     while True:
-        line = stream.readline()
+        line = stream.readline(MAX_RPC_BYTES + 1)
         if not line:
             return None, "jsonl"
+        if len(line) > MAX_RPC_BYTES:
+            raise ValueError(f"JSON-RPC line exceeds {MAX_RPC_BYTES} bytes")
         stripped = line.strip()
         if not stripped:
             continue
         if stripped.lower().startswith(b"content-length:"):
-            length = int(stripped.split(b":", 1)[1].strip())
+            try:
+                length = int(stripped.split(b":", 1)[1].strip())
+            except ValueError as exc:
+                raise ValueError("invalid Content-Length header") from exc
+            if length < 0 or length > MAX_RPC_BYTES:
+                raise ValueError(f"Content-Length out of bounds: {length}")
             # Consume remaining headers until blank line
             while True:
-                hdr = stream.readline()
+                hdr = stream.readline(8192)
                 if not hdr or hdr in (b"\r\n", b"\n"):
                     break
             body = stream.read(length)
+            if len(body) < length:
+                return None, "framed"
             return json.loads(body.decode("utf-8")), "framed"
         return json.loads(stripped.decode("utf-8")), "jsonl"
 
@@ -619,7 +1080,7 @@ def serve_stdio(
     while True:
         try:
             msg, framing = _read_message(in_stream)
-        except json.JSONDecodeError as exc:
+        except (json.JSONDecodeError, ValueError, UnicodeDecodeError) as exc:
             _write_message(
                 out_stream,
                 {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": f"Parse error: {exc}"}},
