@@ -3,8 +3,9 @@
 Recon tools already found the hosts and routes; retyping them loses the status,
 length, and service facts that make triage cheap. These parsers keep the facts
 (status, size, redirect target, port, product, version), refuse a document that
-is not the format it claims to be, reject DTDs so an `nmap.xml` cannot smuggle
-entity expansion, and merge the result into `priority-ranking.json` +
+is not the format it claims to be, accept nmap's standard `<!DOCTYPE nmaprun>`
+while rejecting entity declarations or external/internal subsets, and merge the
+result into `priority-ranking.json` +
 `coverage.json` without clobbering a PROVEN row. Every URL is checked against
 the engagement scope; anything outside is counted and dropped.
 """
@@ -12,6 +13,7 @@ from __future__ import annotations
 
 import ipaddress
 import json
+import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -22,6 +24,8 @@ from .core import Config, Scope, ScopeError, utcnow
 
 MAX_FILE_BYTES = 64 * 1024 * 1024
 MAX_HITS = 200_000
+DTD_RE = re.compile(rb"<!DOCTYPE\b[^>]*>", re.IGNORECASE)
+SAFE_NMAP_DTD_RE = re.compile(rb"<!DOCTYPE\s+nmaprun\s*>", re.IGNORECASE)
 WEB_SERVICES = {
     "http", "https", "http-alt", "http-proxy", "ssl/http", "https-alt",
     "nginx", "apache", "gunicorn", "tomcat",
@@ -295,11 +299,23 @@ def _tag(element: ET.Element) -> str:
 
 
 def parse_nmap(source: str | Path | bytes) -> NmapReport:
-    """Parse `nmap -oX` output; DTDs are refused before the parser sees them."""
+    """Parse `nmap -oX` output; only nmap's bare DOCTYPE is stripped, other DTDs refused."""
     raw = _read_source(source, xml=True)
-    prefix = raw[:8192].lower()
-    if b"<!doctype" in prefix or b"<!entity" in prefix:
-        raise ReconImportError("nmap XML contains a DTD/ENTITY declaration; refusing to parse")
+    prolog = raw[:65536]
+    lowered = prolog.lower()
+    if b"<!entity" in lowered:
+        raise ReconImportError("nmap XML contains an ENTITY declaration; refusing to parse")
+    declarations = list(DTD_RE.finditer(prolog))
+    if declarations:
+        # nmap always writes `<!DOCTYPE nmaprun>`; anything with a SYSTEM id,
+        # an internal subset, or a different root name is not accepted. Strip all
+        # harmless declarations before parsing so ElementTree never sees a DTD.
+        if not all(SAFE_NMAP_DTD_RE.fullmatch(match.group(0)) for match in declarations):
+            raise ReconImportError("nmap XML contains an unsupported DTD declaration; refusing to parse")
+        for match in reversed(declarations):
+            raw = raw[:match.start()] + raw[match.end():]
+    elif b"<!doctype" in lowered:
+        raise ReconImportError("nmap XML has a malformed DTD declaration; refusing to parse")
     try:
         root = ET.fromstring(raw)
     except ET.ParseError as exc:

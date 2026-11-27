@@ -119,7 +119,7 @@ status on an admin panel is a lead worth chasing.
 python3 -m unittest discover -s tests -t . -v
 ```
 
-342 tests cover scope matching, authorisation refusal, private-address blocking,
+343 tests cover scope matching, authorisation refusal, private-address blocking,
 redirect escape attempts, state diffing, credential harvest, read-only replay,
 WAF/account survival, OOB and low-level confirmers, recon import, MCP history,
 TOTP/OAuth, CVSS/SARIF, hunt planning, dashboard auth and a stubbed end-to-end run.
@@ -133,6 +133,14 @@ TOTP/OAuth, CVSS/SARIF, hunt planning, dashboard auth and a stubbed end-to-end r
 * No JavaScript rendering: SPA routes that only exist at runtime are under-collected.
 * `chain` only replays against endpoints it already discovered; it does not wordlist
   or guess paths, and it never mutates state (no POST/PUT/DELETE).
+* The automatic UI triangle is read-only. Write BOLA needs an explicit
+  `reconflow confirm` input with `write_bola` and four recorded arms (owner before,
+  attacker write, owner after, unauthenticated control); it is not auto-fired.
+* OOB needs Interactsh or `reconflow oob serve`; without a listener the verdict is
+  `INCONCLUSIVE` by design.
+* Burp/Caido in-app scope/filter import is GUI-first. `scope-sync` writes
+  `burp-scope.json` and `caido-scope.json`; proxy history can be pulled through MCP,
+  but the final in-app import click is the operator's.
 * SQLite is single-writer; do not run two engagements against the same `state.db`.
 
 ## Legal

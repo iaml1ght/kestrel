@@ -14,7 +14,7 @@ Legend: DONE = acceptance command run and green. PARTIAL = code exists, acceptan
 
 ## Numbers to keep
 
-- reconflow tests: **342** (current; 95 at step 4)
+- reconflow tests: **343** (current; 95 at step 4)
 - kestrel tests: **54 passed**
 - kestrel skills: **151** (150 + `core/hunt`)
 - bench calibration: precision **100%**, recall **100%**, false positives **0**
@@ -77,16 +77,25 @@ none of them will show up on loopback.
 
 ## Known gaps
 
-- Caido/Burp plugin install was not driven from the CLI (both are GUI-first, no
-  `PATH` binary): `caido-scope.json` / `burp-scope.json` are generated and
-  unit-tested, and `build/drift/dist/drift.zip` builds (2.5M), but the in-app filter step is
-  still a manual import.
+- Caido/Burp plugin install is still GUI-first (no supported headless CLI for
+  in-app filter/scope import): `caido-scope.json` / `burp-scope.json` are generated
+  and unit-tested, and `build/drift/dist/drift.zip` builds (2.5M); the final import
+  click remains with the operator. Proxy history is automated through MCP.
 - OOB needs either an Interactsh server or `reconflow oob serve`; without one the
-  verdict is `INCONCLUSIVE` by design.
-- `nmap`/`proxychains4` are not installed on this host, so the nmap adapter is
-  command-tested only; ffuf is installed at `~/.local/bin/ffuf`.
+  verdict is `INCONCLUSIVE` by design. The loopback path was exercised end to end
+  (listener → callback JSONL at 0600 → token match); it is infrastructure, not a
+  missing code path.
+- `nmap` 7.92 is installed and was exercised live against loopback
+  (`127.0.0.1:8888`) through `scoped-tool ... --run`, then re-imported with
+  `import-recon`. That live run exposed two adapter defects, both fixed:
+  nmap's standard `<!DOCTYPE nmaprun>` was rejected as hostile DTD, and reverse DNS
+  rewrote the in-scope IP to `localhost` so the import dropped it. nmap now runs with
+  `-n`; only the bare `<!DOCTYPE nmaprun>` is accepted, and every other DTD is
+  refused. `proxychains4` is present; the direct loopback path is covered by the
+  run above, the proxychains wrapper by unit tests.
 - CAPTCHA solving remains human-in-the-loop by design; `hitl` queues the exact
-  request and `auth --action resume` replays it.
+  request and `auth --action resume` replays it. Automating challenge solving is
+  out of scope for this project.
 
 ---
 
@@ -142,14 +151,18 @@ they now use `state.current_packet`. Tests 118 OK. Screenshot `targets/crapi/ui-
   11 new tests; suite 129 OK.
 - Live proof on a third service, int ids: `/workshop/api/shop/orders/{ID}` (testB reads
   adam007's order + phone, control 500). Third endpoint confirmed end to end.
-- Known regression risk documented: only `GET` is wired, so a POST-only object stays
-  `INCONCLUSIVE`.
+- The automatic UI triangle is deliberately read-only. Write-side proof lives in
+  the `write_bola` confirmer (POST/PUT/PATCH + unique marker + owner pre/post read
+  + unauthenticated control) and is invoked explicitly via `reconflow confirm`
+  with recorded arms; the UI does not auto-fire state-changing writes. A
+  POST-only object therefore still needs an explicit write-BOLA run rather than
+  the read-only triangle.
 
 ---
 
 ## Phases 2–4: survival, low-level oracles, unified console (DONE)
 
-Acceptance: `cd reconflow && python3 -m unittest discover -s tests` → **Ran 342, OK**.
+Acceptance: `cd reconflow && python3 -m unittest discover -s tests` → **Ran 343, OK**.
 Every module below also compiles and imports with the system Python; no new dependency
 was added.
 
@@ -174,7 +187,7 @@ MailHog `8025`.
 ## Phase 2 extension: real history, scoring, hunt plans (DONE)
 
 Long-horizon features that used to be stubs now have complete implementations.
-Acceptance: `cd reconflow && python3 -m unittest discover -s tests` → **Ran 342, OK**;
+Acceptance: `cd reconflow && python3 -m unittest discover -s tests` → **Ran 343, OK**;
 `cd kestrel-skills && .venv/bin/python -m pytest` → **54 passed**.
 
 | Area | Delivered | Key files | Tests |
@@ -183,7 +196,7 @@ Acceptance: `cd reconflow && python3 -m unittest discover -s tests` → **Ran 34
 | OAuth refresh | HTTPS-only (loopback exception), scope-gated token endpoint, body/basic client auth, refresh-token rotation, expiry skew, redacted audit log, atomic vault persist | `oauth.py`, `accounts.py`, `authflow.py` | `test_oauth.py` (10) |
 | CVSS 3.1 | FIRST base + temporal arithmetic in `Decimal`, canonical metric order, severity bands, rejects v4/environmental/missing/invalid vectors | `scoring.py` | `test_scoring.py` (6) |
 | SARIF 2.1.0 | rules by CWE, results, `partialFingerprints`, refuted suppression, stable order, empty-run validity, optional packet evidence verification | `sarif.py` | `test_sarif.py` (10) |
-| Recon import | ffuf JSON (including `[sec,nsec]` durations, duplicates, malformed rows) and nmap XML (DTD rejected, web ports only, TLS/tunnel metadata), scope filter, ranking merge, `NOT_TESTED` coverage seeds | `recon_import.py` | `test_recon_import.py` (8) |
+| Recon import | ffuf JSON (including `[sec,nsec]` durations, duplicates, malformed rows) and nmap XML (standard `nmaprun` DOCTYPE accepted, every other DTD rejected, web ports only, TLS/tunnel metadata), scope filter, ranking merge, `NOT_TESTED` coverage seeds | `recon_import.py` | `test_recon_import.py` (9) |
 | Proxy history | Raw HTTP/HAR/Burp XML (base64 full response) /generic JSON imports, deterministic `ex-<sha256[:12]>` IDs, 0600 append, re-import dedupe, MCP stdio (line + Content-Length) and HTTP (JSON + SSE) clients, cursor pagination, safe tool discovery | `intercept.py`, `mcp_client.py` | `test_intercept.py` (16), `test_mcp_client.py` (5) |
 | Chain planning | 18 chain templates (IDOR→ATO, BFLA, OAuth redirect, JWT forge, SSRF metadata, host-header reset, secrets, XSS session, SQLi, GraphQL IDOR, mass assignment, upload, traversal, CORS, cache poison, race redeem, takeover); score = impact × reachability ÷ cost with risk penalty; read-only probe, kill criteria, evidence roles | `chains.py` | `test_chains.py` (9) |
 | CLI | `import-recon`, `intercept tools / pull / import`, `report sarif / cvss`, `totp`, `auth-refresh`, `hunt-plan`; `python -m reconflow.cli` entry point | `cli.py` | full suite |

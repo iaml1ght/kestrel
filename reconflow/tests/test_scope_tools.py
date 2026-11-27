@@ -49,6 +49,7 @@ class NmapTests(unittest.TestCase):
             )
             self.assertEqual(cmd.argv[0], "nmap")
             self.assertIn("-sT", cmd.argv)
+            self.assertIn("-n", cmd.argv)
             self.assertIn(str(Path(raw) / "scan.xml"), cmd.argv)
             self.assertFalse(cmd.via_proxy)
 

@@ -143,7 +143,9 @@ def build_nmap(config: Config, options: NmapOptions, *, proxy: str | None = None
         raise ToolScopeError("UDP scans are not supported by this adapter")
     out = _prepare_output(options.output, evidence_dir)
     notes: list[str] = []
-    cmd = ["nmap", "-sT", "-Pn", "-T", str(options.timing)]
+    # -n keeps the scan deterministic and avoids reverse-DNS lookups that can
+    # turn an in-scope IP into an unlisted hostname (and leak the engagement).
+    cmd = ["nmap", "-sT", "-Pn", "-n", "-T", str(options.timing)]
     if TOP_PORTS_RE.fullmatch(ports):
         cmd.extend(["--top-ports", ports.split("-", 1)[1]])
     else:

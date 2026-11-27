@@ -109,9 +109,16 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(urls[0]["service"], "https")
         self.assertEqual(urls[0]["product"], "nginx")
 
+    def test_nmap_accepts_standard_doctype(self):
+        document = NMAP.replace('<?xml version="1.0"?>', '<?xml version="1.0"?>\n<!DOCTYPE nmaprun>')
+        report = parse_nmap(document)
+        self.assertEqual(report.surfaces()[0]["url"], "https://app.example/")
+
     def test_nmap_rejects_dtd(self):
         with self.assertRaises(ReconImportError):
             parse_nmap('<!DOCTYPE foo [<!ENTITY x "y">]><nmaprun/>')
+        with self.assertRaises(ReconImportError):
+            parse_nmap('<!DOCTYPE nmaprun SYSTEM "http://attacker.test/nmap.dtd"><nmaprun/>')
 
 
 class ImportTests(unittest.TestCase):
