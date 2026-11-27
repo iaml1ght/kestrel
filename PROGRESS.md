@@ -14,7 +14,7 @@ Legend: DONE = acceptance command run and green. PARTIAL = code exists, acceptan
 
 ## Numbers to keep
 
-- reconflow tests: **248** (current; 95 at step 4)
+- reconflow tests: **342** (current; 95 at step 4)
 - kestrel tests: **54 passed**
 - kestrel skills: **151** (150 + `core/hunt`)
 - bench calibration: precision **100%**, recall **100%**, false positives **0**
